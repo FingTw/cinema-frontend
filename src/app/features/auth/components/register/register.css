@@ -1,0 +1,114 @@
+/* ... copy toàn bộ từ login.css ... */
+
+.success-msg {
+  color: #00ff88;
+  font-size: 0.85rem;
+  margin-bottom: 15px;
+}
+
+.error-msg-inline {
+  color: var(--neon-red);
+  font-size: 0.8rem;
+  margin-top: 5px;
+  display: block;
+}
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
+  padding-top: 70px;
+}
+
+.glass-panel {
+  background: rgba(20, 20, 20, 0.8);
+  backdrop-filter: blur(15px);
+  padding: 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 210, 255, 0.2);
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+  text-align: center;
+
+  h2 {
+    margin-bottom: 30px;
+    font-weight: 800;
+    letter-spacing: 2px;
+
+    .neon-text {
+      color: var(--neon-red);
+      text-shadow: 0 0 10px rgba(255, 0, 60, 0.6);
+    }
+  }
+
+  .input-group {
+    margin-bottom: 20px;
+    text-align: left;
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #ccc;
+      font-size: 0.9rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: white;
+      outline: none;
+      transition: all 0.3s;
+
+      &:focus {
+        border-color: var(--neon-blue);
+        box-shadow: 0 0 8px rgba(0, 210, 255, 0.3);
+      }
+    }
+  }
+
+  .error-msg {
+    color: var(--neon-red);
+    font-size: 0.85rem;
+    margin-bottom: 15px;
+  }
+
+  .btn-neon {
+    width: 100%;
+    padding: 12px;
+    background: var(--neon-blue);
+    color: #000;
+    font-weight: bold;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+
+    &:hover:not(:disabled) {
+      box-shadow: 0 0 15px var(--neon-blue);
+      transform: translateY(-2px);
+    }
+
+    &:disabled {
+      background: #444;
+      cursor: not-allowed;
+    }
+  }
+
+  .switch-auth {
+    margin-top: 20px;
+    font-size: 0.9rem;
+    color: #888;
+
+    a {
+      color: var(--neon-blue);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  }
+}

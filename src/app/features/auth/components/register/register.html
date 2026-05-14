@@ -1,0 +1,48 @@
+<app-header></app-header>
+<div class="auth-container">
+  <div class="glass-panel">
+    <h2>GIA NHẬP <span class="neon-text">CINEMA</span></h2>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <div class="input-group">
+        <label>Tài khoản</label>
+        <input type="text" formControlName="username" placeholder="Nhập username..." />
+      </div>
+
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" formControlName="email" placeholder="Nhập email..." />
+      </div>
+
+      <div class="input-group">
+        <label>Mật khẩu</label>
+        <input type="password" formControlName="password" placeholder="Nhập mật khẩu..." />
+      </div>
+
+      <div class="input-group">
+        <label>Xác nhận mật khẩu</label>
+        <input
+          type="password"
+          formControlName="confirmPassword"
+          placeholder="Nhập lại mật khẩu..."
+        />
+        <small
+          class="error-msg-inline"
+          *ngIf="
+            registerForm.hasError('passwordMismatch') &&
+            registerForm.get('confirmPassword')?.touched
+          "
+        >
+          Mật khẩu không khớp!
+        </small>
+      </div>
+
+      <p class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</p>
+      <p class="success-msg" *ngIf="successMessage">{{ successMessage }}</p>
+
+      <button type="submit" class="btn-neon" [disabled]="registerForm.invalid">ĐĂNG KÝ</button>
+    </form>
+
+    <p class="switch-auth">Đã có tài khoản? <a routerLink="/login">Đăng nhập</a></p>
+  </div>
+</div>

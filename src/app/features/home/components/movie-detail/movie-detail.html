@@ -1,0 +1,123 @@
+<app-header></app-header>
+
+<div class="detail-page" *ngIf="!isLoading && movie">
+  
+  <!-- ====== VIDEO TRAILER NỀN ====== -->
+  <div class="video-bg">
+    <iframe 
+      [src]="trailerUrl" 
+      frameborder="0" 
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+    <div class="video-overlay"></div>
+  </div>
+
+  <!-- ====== NỘI DUNG CHÍNH ====== -->
+  <div class="detail-content">
+
+    <!-- Nút quay lại -->
+    <button class="back-btn" (click)="goBack()">
+      ← Quay lại
+    </button>
+
+    <div class="detail-hero">
+      
+      <!-- BÊN TRÁI: Poster -->
+      <div class="poster-side">
+        <div class="poster-frame">
+          <img [src]="getPoster()" [alt]="movie.title">
+          <!-- Viền phát sáng -->
+          <div class="poster-glow"></div>
+        </div>
+        
+        <!-- Trạng thái phim -->
+        <div class="status-badge" [class.showing]="movie.status === 'SHOWING'" 
+             [class.coming]="movie.status === 'COMING_SOON'">
+          {{ getStatusLabel(movie.status) }}
+        </div>
+      </div>
+
+      <!-- BÊN PHẢI: Thông tin phim -->
+      <div class="info-side">
+        <h1 class="film-title">{{ movie.title | uppercase }}</h1>
+        
+        <div class="film-meta">
+          <span class="meta-item genre">🎭 {{ movie.genre || 'Hành động' }}</span>
+          <span class="meta-divider">|</span>
+          <span class="meta-item duration">⏱ {{ movie.durationMinutes }} phút</span>
+          <span class="meta-divider">|</span>
+          <span class="meta-item release">📅 {{ movie.releaseDate }}</span>
+        </div>
+
+        <div class="rating-row">
+          <div class="star-rating">
+            <span class="star">⭐</span>
+            <span class="star">⭐</span>
+            <span class="star">⭐</span>
+            <span class="star">⭐</span>
+            <span class="star dim">⭐</span>
+          </div>
+          <span class="rating-score">8.5 / 10</span>
+        </div>
+
+        <div class="film-description">
+          <h3 class="section-label">NỘI DUNG PHIM</h3>
+          <p>{{ movie.description }}</p>
+        </div>
+
+        <!-- LỊCH CHIẾU -->
+        <div class="film-showtimes" *ngIf="showtimes.length > 0">
+          <h3 class="section-label">LỊCH CHIẾU</h3>
+          <div class="showtime-grid">
+            <div class="showtime-item" *ngFor="let st of showtimes" (click)="selectShowtime(st.id)">
+              <span class="st-time">{{ st.startTime | date:'HH:mm' }}</span>
+              <span class="st-room">{{ st.roomName }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thông tin bổ sung -->
+        <div class="extra-info">
+          <div class="info-grid">
+            <div class="info-box">
+              <span class="info-label">Đạo diễn</span>
+              <span class="info-value">Đang cập nhật</span>
+            </div>
+            <div class="info-box">
+              <span class="info-label">Diễn viên</span>
+              <span class="info-value">Đang cập nhật</span>
+            </div>
+            <div class="info-box">
+              <span class="info-label">Quốc gia</span>
+              <span class="info-value">Việt Nam</span>
+            </div>
+            <div class="info-box">
+              <span class="info-label">Ngôn ngữ</span>
+              <span class="info-value">Tiếng Việt</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CÁC NÚT HÀNH ĐỘNG -->
+        <div class="action-buttons">
+          <button class="btn-primary-neon">
+            🎫 MUA VÉ NGAY
+          </button>
+          <button class="btn-secondary-neon">
+            ❤️ YÊU THÍCH
+          </button>
+          <button class="btn-tertiary-neon">
+            📤 CHIA SẺ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-screen" *ngIf="isLoading">
+  <div class="loader-ring"></div>
+  <p>Đang tải thông tin phim...</p>
+</div>

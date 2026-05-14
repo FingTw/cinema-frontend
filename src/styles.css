@@ -1,1 +1,33 @@
 /* You can add global styles to this file, and also import other style files */
+/* src/styles.scss */
+:root {
+  --bg-dark: #0a0a0a;
+  --text-light: #ffffff;
+  --neon-red: #ff003c;
+  --neon-blue: #00d2ff;
+  
+  /* Admin Light Variables */
+  --admin-bg: #f0f2f5;
+  --admin-text: #1a1a1a;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-light);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Ẩn thanh cuộn nhưng vẫn cho phép cuộn */
+::-webkit-scrollbar {
+  display: none;
+}
+* {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}

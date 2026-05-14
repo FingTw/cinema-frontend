@@ -1,0 +1,32 @@
+<app-header></app-header>
+
+<div class="result-page">
+  <div class="result-card" [class.success]="status === 'success'" [class.fail]="status === 'fail'">
+    
+    <div class="icon-wrapper">
+      <div class="icon" *ngIf="status === 'success'">✔️</div>
+      <div class="icon" *ngIf="status === 'fail'">❌</div>
+    </div>
+
+    <h1 class="title">
+      {{ status === 'success' ? 'THANH TOÁN THÀNH CÔNG!' : 'THANH TOÁN THẤT BẠI' }}
+    </h1>
+
+    <p class="message" *ngIf="status === 'success'">
+      Cảm ơn bạn đã sử dụng dịch vụ của SYSCINEMA. <br>
+      Mã đơn hàng của bạn là: <strong>{{ bookingId }}</strong> <br>
+      Thông tin vé đã được gửi về email của bạn.
+    </p>
+
+    <p class="message" *ngIf="status === 'fail'">
+      Rất tiếc, đã có lỗi xảy ra trong quá trình thanh toán. <br>
+      Vui lòng kiểm tra lại số dư hoặc thử lại sau.
+    </p>
+
+    <div class="actions">
+      <button class="btn-home" (click)="goHome()">VỀ TRANG CHỦ</button>
+      <button class="btn-retry" *ngIf="status === 'fail'" (click)="goHome()">THỬ LẠI</button>
+    </div>
+
+  </div>
+</div>

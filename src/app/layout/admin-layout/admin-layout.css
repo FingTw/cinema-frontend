@@ -1,0 +1,227 @@
+:root {
+  --admin-primary: #e50914;
+  --admin-bg: #f0f2f5;
+  --sidebar-bg: #ffffff;
+  --header-bg: #ffffff;
+  --text-main: #1a1a1a;
+  --text-muted: #666666;
+  --border-color: #e0e0e0;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+.admin-container {
+  /* Force Light Theme Colors for everything inside */
+  --text-main: #1a1a1a !important;
+  --text-muted: #666666 !important;
+  --border-color: #e0e0e0 !important;
+  
+  display: flex;
+  height: 100vh;
+  background-color: var(--admin-bg) !important;
+  color: var(--text-main) !important;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.admin-container * {
+  color: inherit;
+}
+
+/* Specific overrides to prevent global inheritance */
+.admin-sidebar h2, 
+.sidebar-nav a, 
+.breadcrumb span, 
+.user-name, 
+.user-role,
+.admin-header div,
+.sidebar-header h2,
+.header-info h2,
+.subtitle,
+.label,
+.status-indicator span {
+  color: var(--text-main) !important;
+}
+
+.subtitle, .label, .userid, .breadcrumb .root {
+  color: var(--text-muted) !important;
+}
+
+.sidebar-nav a.active {
+  color: var(--admin-primary) !important;
+}
+
+/* Sidebar */
+.admin-sidebar {
+  width: 240px;
+  background-color: var(--sidebar-bg);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border-color);
+  z-index: 100;
+}
+
+.sidebar-header {
+  padding: 25px 20px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: #1a1a1a !important; /* Explicitly dark SYS */
+}
+
+.sidebar-header span {
+  color: #e50914 !important; /* Vibrant Red ADMIN */
+}
+
+.sidebar-nav {
+  flex: 1;
+  padding: 15px 0;
+}
+
+.sidebar-nav a {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+
+.sidebar-nav a .icon {
+  margin-right: 12px;
+  font-size: 1.1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.sidebar-nav a:hover {
+  color: var(--text-main);
+  background: #f8f9fa;
+}
+
+.sidebar-nav a.active {
+  color: var(--admin-primary);
+  background: #fff5f5;
+  border-left-color: var(--admin-primary);
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  padding: 15px;
+  border-top: 1px solid var(--border-color);
+}
+
+.btn-logout {
+  width: 100%;
+  padding: 10px;
+  background: #fff;
+  color: #d63031;
+  border: 1px solid #fab1a0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: all 0.2s;
+}
+
+.btn-logout:hover {
+  background: #fff5f5;
+  border-color: #d63031;
+}
+
+/* Main Content Area */
+.admin-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.admin-header {
+  height: 60px;
+  background: var(--header-bg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 25px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.breadcrumb .root {
+  color: var(--text-muted);
+}
+
+.breadcrumb .separator {
+  color: #ccc;
+}
+
+.breadcrumb .current {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.user-name {
+  font-weight: 600;
+  color: var(--text-main);
+  font-size: 0.9rem;
+}
+
+.badge-role {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  background: #f1f2f6;
+  color: #747d8c;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+  width: fit-content;
+  align-self: flex-end;
+}
+
+.user-avatar {
+  width: 34px;
+  height: 34px;
+  background: #f1f2f6;
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.admin-content {
+  flex: 1;
+  padding: 25px;
+  overflow-y: auto;
+}

@@ -1,0 +1,51 @@
+<div class="staff-container">
+  <aside class="staff-sidebar">
+    <div class="sidebar-header">
+      <h2>SYS<span>STAFF</span></h2>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/staff/pos" routerLinkActive="active">
+        <i class="icon">🛒</i> Bán vé trực tiếp
+      </a>
+      <a routerLink="/staff/checkin" routerLinkActive="active">
+        <i class="icon">🔍</i> Soát vé (Check-in)
+      </a>
+      <a routerLink="/staff/bookings" routerLinkActive="active">
+        <i class="icon">🎫</i> Quản lý đơn vé
+      </a>
+      <a routerLink="/staff/showtimes" routerLinkActive="active">
+        <i class="icon">📅</i> Lịch chiếu phim
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" (click)="authService.logout()">Đăng Xuất</button>
+    </div>
+  </aside>
+
+  <main class="staff-main">
+    <header class="staff-header">
+      <div class="header-left">
+        <div class="breadcrumb">
+          <span class="root">Nhân viên</span>
+          <span class="separator">/</span>
+          <span class="current">{{ getPageTitle() }}</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="user-profile">
+          <div class="user-info">
+            <span class="user-name">{{ authService.currentUser() }}</span>
+            <span class="user-role badge-role">{{ authService.currentUserRole() }}</span>
+          </div>
+          <div class="user-avatar">
+            {{ (authService.currentUser() || 'S').charAt(0).toUpperCase() }}
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <div class="staff-content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

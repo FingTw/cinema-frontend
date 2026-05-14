@@ -1,0 +1,72 @@
+<app-header></app-header>
+<!-- ========== HERO + CAROUSEL = 1 SECTION ========== -->
+<section class="cinema-hero">
+  <!-- Poster nền full màn hình -->
+  <div class="hero-poster" *ngIf="featuredMovie">
+    <img [src]="getPoster(featuredMovie, 0)" [alt]="featuredMovie.title">
+  </div>
+  
+  <!-- Lớp phủ gradient để text dễ đọc -->
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <!-- Khối thông tin phim bên trái -->
+    <div class="movie-info" *ngIf="featuredMovie">
+      <h1 class="movie-title">{{ featuredMovie.title | uppercase }}</h1>
+      <p class="movie-desc">{{ featuredMovie.description }}</p>
+
+      <div class="movie-actions">
+        <button class="btn-buy">
+          <span class="icon">🎫</span> Mua vé
+        </button>
+        <button class="btn-info">
+          <span class="icon">ℹ</span> Chi tiết việt
+        </button>
+      </div>
+    </div>
+
+    <!-- Carousel phim hot ở dưới cùng - Giới hạn 4 phim -->
+    <div class="trending-section">
+      <div class="trending-header">
+        <span class="hot-badge">🔥 HOT</span>
+        <h2>PHIM HOT TRONG THÁNG</h2>
+      </div>
+
+      <div class="carousel-container">
+        <div class="carousel-track">
+          <div class="movie-card" *ngFor="let movie of topMovies; let i = index"
+               [class.active]="featuredMovie?.id === movie.id"
+               (click)="selectFeatured(movie)">
+            
+            <span class="rank-num">{{ i + 1 }}</span>
+            
+            <div class="poster-box">
+              <img [src]="getPoster(movie, i)" [alt]="movie.title">
+            </div>
+            <p class="card-title">{{ movie.title | uppercase }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== DANH SÁCH PHIM TOÀN BỘ ========== -->
+<section class="movie-list-section">
+  <div class="list-container">
+    <div class="list-header">
+      <h2 class="list-title">DANH SÁCH PHIM</h2>
+      <div class="list-tabs">
+        <span class="tab active">ĐANG CHIẾU</span>
+        <span class="tab">SẮP CHIẾU</span>
+      </div>
+    </div>
+
+    <div class="movie-grid">
+      <app-movie-card *ngFor="let movie of movies; let i = index" 
+                      [movie]="movie" 
+                      [index]="i">
+      </app-movie-card>
+    </div>
+  </div>
+</section>

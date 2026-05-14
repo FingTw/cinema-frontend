@@ -1,0 +1,47 @@
+<div class="movie-item">
+  <div class="poster-wrapper">
+    <img [src]="getPoster()" [alt]="movie.title" class="poster-img">
+    
+    <!-- Detail Overlay on Hover -->
+    <div class="detail-overlay">
+      <div class="overlay-bg" [style.background-image]="'url(' + getPoster() + ')'"></div>
+      <div class="overlay-content">
+        <h3 class="movie-title">{{ movie.title | uppercase }}</h3>
+        <p class="movie-genre">PHÂN LOẠI: {{ movie.genre || 'HÀNH ĐỘNG' }}</p>
+        <p class="movie-desc">{{ movie.description }}</p>
+        
+        <div class="movie-actions">
+          <button class="btn-neon buy">🛒 MUA VÉ</button>
+          <button class="btn-outline detail" (click)="goToDetail()">📄 CHI TIẾT</button>
+          <button class="btn-ghost trailer" (click)="openTrailer()">▶ TRAILER</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Badge -->
+    <div class="item-badge">
+      <span class="rating">⭐ 8.5</span>
+    </div>
+  </div>
+
+  <p class="item-name">{{ movie.title }}</p>
+</div>
+
+<!-- TRAILER MODAL POPUP -->
+<div class="trailer-modal" *ngIf="isTrailerOpen" (click)="closeTrailer($event)">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="close-btn" (click)="closeTrailer($event)">×</button>
+    <div class="video-wrapper">
+      <iframe 
+        [src]="trailerUrl" 
+        frameborder="0" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+        allowfullscreen>
+      </iframe>
+    </div>
+    <div class="modal-info">
+      <h3>{{ movie.title }} - Trailer Chính Thức</h3>
+      <p>{{ movie.genre }} | {{ movie.durationMinutes }} phút</p>
+    </div>
+  </div>
+</div>

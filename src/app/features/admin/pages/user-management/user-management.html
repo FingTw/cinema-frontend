@@ -1,0 +1,128 @@
+<div class="user-management">
+  <div class="page-header">
+    <div class="header-info">
+      <h2>Quản lý Người dùng</h2>
+      <p class="subtitle">Tổng số: {{ users.length }} tài khoản | Trực tuyến: {{ getOnlineCount() }}</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-refresh" (click)="loadUsers()" [disabled]="loading">
+        🔄 Tải lại dữ liệu
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner"></div>
+    <p>Đang tải dữ liệu hệ thống...</p>
+  </div>
+
+  <div *ngIf="error" class="alert-error">
+    {{ error }}
+  </div>
+
+  <div *ngIf="!loading && !error" class="card shadow-sm">
+    <table class="premium-table">
+      <thead>
+        <tr>
+          <th>Người dùng</th>
+          <th>Email</th>
+          <th>Phân quyền</th>
+          <th class="text-center">Truy cập</th>
+          <th>Trạng thái</th>
+          <th class="text-right">Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users" [class.is-me]="user.id === authService.currentUserId()">
+          <td>
+            <div class="user-cell">
+              <div class="avatar-small">{{ user.username.charAt(0).toUpperCase() }}</div>
+              <div class="user-meta">
+                <span class="username">{{ user.username }}</span>
+              </div>
+              <span *ngIf="user.id === authService.currentUserId()" class="badge-me">BẠN</span>
+            </div>
+          </td>
+          <td><span class="email-text">{{ user.email || 'N/A' }}</span></td>
+          <td>
+            <div class="roles-dropdown-container">
+              <button class="btn-roles-trigger" (click)="toggleRolesDropdown(user.id, $event)" [disabled]="user.id === authService.currentUserId()">
+                <div class="current-roles">
+                  <span *ngFor="let r of (user.roles || '').split(',')" class="role-badge-small" [ngClass]="r.toLowerCase()">
+                    {{ r }}
+                  </span>
+                  <span *ngIf="!user.roles" class="text-muted">N/A</span>
+                </div>
+                <span class="arrow">▼</span>
+              </button>
+              
+              <div class="roles-menu" *ngIf="openRolesId === user.id" (click)="$event.stopPropagation()">
+                <label *ngFor="let r of availableRoles" class="role-checkbox-item">
+                  <input type="checkbox" [checked]="hasRole(user, r)" (change)="toggleRole(user, r)">
+                  {{ r }}
+                </label>
+              </div>
+            </div>
+          </td>
+          <td class="text-center">
+            <span class="dot-large" [ngClass]="user.isOnline ? 'online' : 'offline'" [title]="user.isOnline ? 'Đang trực tuyến' : 'Ngoại tuyến'"></span>
+          </td>
+          <td>
+            <span class="status-badge" [ngClass]="user.isBlocked ? 'blocked' : 'active'">
+              {{ user.isBlocked ? 'Bị khóa' : 'Hoạt động' }}
+            </span>
+          </td>
+          <td class="text-right">
+            <div class="admin-actions" *ngIf="user.id !== authService.currentUserId()">
+              <button class="btn-permissions" (click)="openPermissionsModal(user)" title="Quản lý quyền trực tiếp">
+                🔑 Quyền
+              </button>
+              <button class="btn-kick-session" *ngIf="user.isOnline" (click)="kickUser(user)" title="Chặn phiên">
+                🚪 Kích
+              </button>
+              <button class="btn-toggle-block" (click)="toggleBlock(user)" [title]="user.isBlocked ? 'Mở khóa' : 'Khóa'">
+                {{ user.isBlocked ? '🔓' : '🔒' }}
+              </button>
+            </div>
+            <span *ngIf="user.id === authService.currentUserId()" class="text-muted">Đang quản trị</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Quản lý quyền hạn -->
+<div class="modal-overlay" *ngIf="showPermissionsModal">
+    <div class="modal-content permission-modal">
+        <div class="modal-header">
+            <h3>Quản lý quyền hạn: {{selectedUser?.username}}</h3>
+            <button class="close-btn" (click)="closePermissionsModal()">&times;</button>
+        </div>
+        
+        <div class="modal-body">
+            <p class="modal-subtitle">Gán quyền trực tiếp cho người dùng (ngoài các quyền từ Vai trò)</p>
+            
+            <div class="permissions-grid">
+                <div class="permission-item" *ngFor="let perm of allPermissions" 
+                     [class.selected]="isPermissionSelected(perm.name)"
+                     (click)="togglePermission(perm.name)">
+                    <div class="perm-checkbox">
+                        <i class="fas fa-check" *ngIf="isPermissionSelected(perm.name)"></i>
+                    </div>
+                    <div class="perm-info">
+                        <span class="perm-name">{{perm.name}}</span>
+                        <span class="perm-desc">{{perm.description}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn-cancel" (click)="closePermissionsModal()">Hủy</button>
+            <button class="btn-save" (click)="savePermissions()" [disabled]="loading">
+                <i class="fas fa-save"></i> {{loading ? 'Đang lưu...' : 'Lưu thay đổi'}}
+            </button>
+        </div>
+    </div>
+</div>

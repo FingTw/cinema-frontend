@@ -1,0 +1,73 @@
+<div class="my-bookings-page">
+  <div class="page-header">
+    <h1>🎫 Lịch sử đặt vé</h1>
+    <a routerLink="/" class="back-link">← Về trang chủ</a>
+  </div>
+
+  @if (loading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Đang tải lịch sử đặt vé...</p>
+    </div>
+  } @else if (error()) {
+    <div class="error-state">
+      <p>{{ error() }}</p>
+      <button (click)="loadBookings()">Thử lại</button>
+    </div>
+  } @else if (bookings().length === 0) {
+    <div class="empty-state">
+      <p>Bạn chưa có đơn đặt vé nào.</p>
+      <a routerLink="/" class="browse-link">Xem phim ngay →</a>
+    </div>
+  } @else {
+    <div class="bookings-list">
+      @for (booking of bookings(); track booking.id) {
+        <div class="booking-card">
+          <div class="booking-header">
+            <h3>{{ booking.movieTitle }}</h3>
+            <span class="status-badge" [class]="getStatusClass(booking.status)">
+              {{ getStatusLabel(booking.status) }}
+            </span>
+          </div>
+          <div class="booking-details">
+            <div class="detail-row">
+              <span class="detail-label">Phòng</span>
+              <span class="detail-value">{{ booking.roomName }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Suất chiếu</span>
+              <span class="detail-value">{{ booking.showtimeStart | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Ghế</span>
+              <span class="detail-value seats">
+                @for (seat of booking.seats; track seat.seatId) {
+                  <span class="seat-tag">{{ seat.rowLabel }}{{ seat.colNumber }}</span>
+                }
+              </span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Tổng tiền</span>
+              <span class="detail-value price">{{ booking.totalPrice | currency:'VND':'symbol':'1.0-0' }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-label">Ngày đặt</span>
+              <span class="detail-value">{{ booking.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            @if (booking.paymentTransactionId) {
+              <div class="detail-row">
+                <span class="detail-label">Mã GD</span>
+                <span class="detail-value">{{ booking.paymentTransactionId }}</span>
+              </div>
+            }
+          </div>
+          @if (booking.status === 'PENDING') {
+            <div class="booking-actions">
+              <button class="cancel-btn" (click)="cancelBooking(booking.id)">Hủy đơn</button>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

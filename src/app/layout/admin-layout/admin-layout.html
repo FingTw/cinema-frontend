@@ -1,0 +1,57 @@
+<div class="admin-container">
+  <aside class="admin-sidebar">
+    <div class="sidebar-header">
+      <h2>SYS<span>ADMIN</span></h2>
+    </div>
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/dashboard" routerLinkActive="active">
+        <i class="icon">📊</i> Dashboard
+      </a>
+      <a routerLink="/admin/users" routerLinkActive="active">
+        <i class="icon">👥</i> Quản lý Người dùng
+      </a>
+      <a routerLink="/admin/movies" routerLinkActive="active">
+        <i class="icon">🎬</i> Quản lý Phim
+      </a>
+      <a routerLink="/admin/facilities" routerLinkActive="active">
+        <i class="icon">💺</i> Sơ đồ Rạp
+      </a>
+      <a routerLink="/admin/showtimes" routerLinkActive="active">
+        <i class="icon">📅</i> Suất Chiếu
+      </a>
+      <a routerLink="/admin/bookings" routerLinkActive="active">
+        <i class="icon">🎫</i> Quản lý Đơn vé
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" (click)="authService.logout()">Đăng Xuất</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-header">
+      <div class="header-left">
+        <div class="breadcrumb">
+          <span class="root">Dashboard</span>
+          <span class="separator">/</span>
+          <span class="current">{{ getPageTitle() }}</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="user-profile">
+          <div class="user-info">
+            <span class="user-name">{{ authService.currentUser() }}</span>
+            <span class="user-role badge-role">{{ authService.currentUserRole() }}</span>
+          </div>
+          <div class="user-avatar">
+            {{ (authService.currentUser() || 'A').charAt(0).toUpperCase() }}
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <div class="admin-content">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+</div>

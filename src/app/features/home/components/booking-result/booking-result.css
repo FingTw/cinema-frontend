@@ -1,0 +1,85 @@
+.result-page {
+  min-height: 100vh;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.result-card {
+  max-width: 500px;
+  width: 100%;
+  background: #0a0a0a;
+  border-radius: 20px;
+  padding: 50px 30px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.result-card.success { border-color: #4caf50; box-shadow: 0 0 30px rgba(76, 175, 80, 0.1); }
+.result-card.fail { border-color: #ff003c; box-shadow: 0 0 30px rgba(255, 0, 60, 0.1); }
+
+.icon-wrapper {
+  margin-bottom: 30px;
+}
+
+.icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  margin: 0 auto;
+}
+
+.success .icon { background: rgba(76, 175, 80, 0.1); color: #4caf50; border: 2px solid #4caf50; }
+.fail .icon { background: rgba(255, 0, 60, 0.1); color: #ff003c; border: 2px solid #ff003c; }
+
+.title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-bottom: 20px;
+  color: #fff;
+}
+
+.message {
+  font-size: 1rem;
+  color: #aaa;
+  line-height: 1.6;
+  margin-bottom: 40px;
+}
+
+.message strong { color: #fff; }
+
+.actions {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+}
+
+.btn-home, .btn-retry {
+  padding: 15px 30px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: none;
+}
+
+.btn-home {
+  background: #333;
+  color: #fff;
+}
+
+.btn-home:hover { background: #444; }
+
+.btn-retry {
+  background: #ff003c;
+  color: #fff;
+}
+
+.btn-retry:hover { background: #ff2255; }
