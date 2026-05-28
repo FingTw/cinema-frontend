@@ -62,6 +62,10 @@ export const routes: Routes = [
       {
         path: 'bookings',
         loadComponent: () => import('./features/admin/pages/booking-management/booking-management').then(m => m.BookingManagementComponent)
+      },
+      {
+        path: 'settings',
+        loadComponent: () => import('./features/admin/pages/system-settings/system-settings').then(m => m.SystemSettingsComponent)
       }
     ]
   },
