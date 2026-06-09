@@ -1,0 +1,146 @@
+<app-header></app-header>
+
+<div class="auth-page">
+  <!-- Decorative glow orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- LEFT PANEL: Branding / Info -->
+  <div class="auth-info-panel">
+    <div class="info-inner">
+      <!-- Logo / Brand -->
+      <div class="brand-logo">
+        <svg width="44" height="44" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="40" height="40" rx="10" fill="rgba(0,210,255,0.12)" stroke="rgba(0,210,255,0.5)" stroke-width="1.5"/>
+          <rect x="10" y="10" width="10" height="24" rx="2" fill="var(--neon-cinema)"/>
+          <rect x="24" y="10" width="10" height="10" rx="2" fill="var(--neon-red)"/>
+          <rect x="24" y="24" width="10" height="10" rx="2" fill="rgba(0,210,255,0.5)"/>
+        </svg>
+        <span class="brand-name"><span class="neon-blue-text">SYS</span><span class="neon-red-text">CINEMA</span></span>
+      </div>
+
+      <!-- Heading -->
+      <div class="info-heading">
+        <h1>Bắt đầu hành trình<br/><span class="neon-blue-text">rạp chiếu phim</span><br/>của bạn ngay hôm nay.</h1>
+        <p>Tạo tài khoản miễn phí và khám phá hàng trăm bộ phim bom tấn đang chờ bạn.</p>
+      </div>
+
+      <!-- Feature points -->
+      <ul class="feature-list">
+        <li>
+          <span class="feat-icon">🎬</span>
+          <span>Đặt vé xem phim mọi lúc, mọi nơi</span>
+        </li>
+        <li>
+          <span class="feat-icon">🍿</span>
+          <span>Chọn ghế yêu thích trực tuyến</span>
+        </li>
+        <li>
+          <span class="feat-icon">🎁</span>
+          <span>Nhận ưu đãi thành viên độc quyền</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: Register Form -->
+  <div class="auth-form-panel">
+    <div class="form-card">
+      <!-- Header -->
+      <div class="form-header">
+        <p class="form-eyebrow">Chào mừng bạn đến với</p>
+        <h2><span class="neon-blue-text">GIA NHẬP</span> <span class="neon-red-text">CINEMA</span></h2>
+        <p class="form-subtitle">Điền thông tin bên dưới để tạo tài khoản.</p>
+      </div>
+
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <!-- Username & Email side by side on big screen -->
+        <div class="form-row">
+          <div class="input-group">
+            <label>
+              <span class="label-icon">👤</span> Tài khoản
+            </label>
+            <input type="text" formControlName="username" placeholder="Nhập username..." />
+          </div>
+          <div class="input-group">
+            <label>
+              <span class="label-icon">✉️</span> Email
+            </label>
+            <input type="email" formControlName="email" placeholder="Nhập email..." />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="input-group">
+          <label>
+            <span class="label-icon">🔐</span> Mật khẩu
+          </label>
+          <input
+            type="password"
+            formControlName="password"
+            placeholder="Nhập mật khẩu..."
+            (focus)="showRequirements = true"
+          />
+
+          <!-- Password Requirements -->
+          <div class="password-requirements" *ngIf="showRequirements || registerForm.get('password')?.value">
+            <p class="req-title">Yêu cầu mật khẩu:</p>
+            <div class="req-grid">
+              <span class="req-item" [class.valid]="checks.length" [class.invalid]="!checks.length && isPasswordDirty">
+                <span class="req-icon">{{ checks.length ? '✔' : '○' }}</span>
+                Tối thiểu {{ policy.minLength }} ký tự
+              </span>
+              <span class="req-item" *ngIf="policy.requireUppercase" [class.valid]="checks.uppercase" [class.invalid]="!checks.uppercase && isPasswordDirty">
+                <span class="req-icon">{{ checks.uppercase ? '✔' : '○' }}</span>
+                Chữ in hoa (A-Z)
+              </span>
+              <span class="req-item" *ngIf="policy.requireLowercase" [class.valid]="checks.lowercase" [class.invalid]="!checks.lowercase && isPasswordDirty">
+                <span class="req-icon">{{ checks.lowercase ? '✔' : '○' }}</span>
+                Chữ thường (a-z)
+              </span>
+              <span class="req-item" *ngIf="policy.requireNumber" [class.valid]="checks.number" [class.invalid]="!checks.number && isPasswordDirty">
+                <span class="req-icon">{{ checks.number ? '✔' : '○' }}</span>
+                Chữ số (0-9)
+              </span>
+              <span class="req-item" *ngIf="policy.requireSpecialChar" [class.valid]="checks.special" [class.invalid]="!checks.special && isPasswordDirty">
+                <span class="req-icon">{{ checks.special ? '✔' : '○' }}</span>
+                Ký tự đặc biệt (@, #...)
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="input-group">
+          <label>
+            <span class="label-icon">🔑</span> Xác nhận mật khẩu
+          </label>
+          <input
+            type="password"
+            formControlName="confirmPassword"
+            placeholder="Nhập lại mật khẩu..."
+          />
+          <small
+            class="error-msg-inline"
+            *ngIf="registerForm.hasError('passwordMismatch') && registerForm.get('confirmPassword')?.touched"
+          >
+            ✖ Mật khẩu không khớp!
+          </small>
+        </div>
+
+        <p class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</p>
+        <p class="success-msg" *ngIf="successMessage">{{ successMessage }}</p>
+
+        <button type="submit" class="btn-neon" [disabled]="registerForm.invalid">
+          TẠO TÀI KHOẢN
+        </button>
+      </form>
+
+      <div class="divider">
+        <span>hoặc</span>
+      </div>
+
+      <p class="switch-auth">Đã có tài khoản? <a routerLink="/login">Đăng nhập ngay</a></p>
+    </div>
+  </div>
+</div>

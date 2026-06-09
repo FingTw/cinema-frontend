@@ -1,0 +1,26 @@
+@use 'variables' as *;
+
+.glass-card {
+  background: $bg-card;
+  backdrop-filter: blur($glass-blur);
+  -webkit-backdrop-filter: blur($glass-blur);
+  border: 1px solid $glass-border;
+  border-radius: 12px;
+  box-shadow: $glass-shadow;
+  padding: 24px;
+  color: $text-primary;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+  }
+
+  &.neon-border {
+    border: 1px solid rgba($neon-primary, 0.3);
+    
+    &:hover {
+      border-color: rgba($neon-primary, 0.8);
+      box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5), $glow-primary;
+    }
+  }
+}

@@ -1,0 +1,25 @@
+/* ========================================================
+   HOME PAGE CUSTOM COMPONENT STYLES
+   (Animations & Custom non-Tailwind utilities)
+   ======================================================== */
+
+/* Fade-in Animation for Hero Movie Text Content */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Hide scrollbar utility for the horizontal carousel scroll */
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}

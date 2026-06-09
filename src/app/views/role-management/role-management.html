@@ -1,0 +1,276 @@
+<div class="space-y-6">
+  <!-- Header Card -->
+  <div class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+    <div>
+      <h2 class="text-xl font-bold text-gray-900">Quản lý Phân quyền</h2>
+      <p class="text-xs font-medium text-gray-500 mt-1">Thiết lập cấu hình phân quyền dựa trên vai trò (RBAC) của hệ thống Rạp chiếu phim</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" 
+              (click)="loadData()" 
+              [disabled]="loading">
+        Làm mới dữ liệu
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab Navigation using Ant Design -->
+  <nz-tabset nzType="card" class="admin-tabs">
+    <nz-tab nzTitle="Ma trận Phân quyền" (nzClick)="activeTab = 'matrix'">
+
+  <!-- Loading State -->
+  <div *ngIf="loading && roles.length === 0" class="flex flex-col items-center justify-center min-h-[300px] space-y-4">
+    <div class="w-10 h-10 border-4 border-gray-200 border-t-gray-900 rounded-full animate-spin"></div>
+    <p class="text-gray-500 font-medium">Đang tải cấu hình phân quyền...</p>
+  </div>
+
+  <!-- Error Alerts -->
+  <div *ngIf="error && roles.length === 0" class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm font-semibold">
+    {{ error }}
+  </div>
+
+  <!-- Tab Content: Matrix -->
+  <div class="space-y-6" *ngIf="activeTab === 'matrix' && roles.length > 0">
+    <!-- Role Selection Filter Bar -->
+    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Lọc vai trò hiển thị trong ma trận:</span>
+        <div class="flex gap-2">
+          <button (click)="showAllRoles()" class="text-[10px] font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 shadow-md rounded-xl px-2 py-1 rounded shadow-md hover:shadow-lg transition-shadow transition-colors">Hiển thị tất cả</button>
+          <button (click)="hideAllRoles()" class="text-[10px] font-bold text-gray-600 hover:text-gray-900 bg-white border border-gray-200 shadow-md rounded-xl px-2 py-1 rounded shadow-md hover:shadow-lg transition-shadow transition-colors">Ẩn bớt</button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button *ngFor="let role of roles"
+                (click)="toggleRoleFilter(role.id)"
+                [ngClass]="selectedRoleIds.has(role.id) ? 'bg-gray-100 border-gray-350 text-gray-900 font-bold shadow-md hover:shadow-lg transition-shadow' : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'"
+                class="px-2.5 py-1 rounded text-xs font-semibold border transition-all shadow-md hover:shadow-lg transition-shadow">
+          {{ role.name }}
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl shadow-md hover:shadow-lg transition-shadow overflow-hidden">
+      <div class="px-6 py-5 border-b border-gray-200">
+        <h3 class="text-base font-bold text-gray-900">Ma trận phân quyền chéo (Role-Permission Matrix)</h3>
+        <p class="text-xs font-medium text-gray-500 mt-1">Bật/tắt để gán hoặc thu hồi quyền của các vai trò trực tiếp. Thay đổi sẽ được cập nhật tự động lên hệ thống.</p>
+      </div>
+      
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="sticky left-0 bg-gray-50 z-10 px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider first-col border-r border-gray-200">Quyền hạn / Chức năng</th>
+              <th *ngFor="let role of getFilteredRoles()" class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-center min-w-[150px]">
+                <span [ngClass]="{
+                        'bg-blue-50 text-blue-700 border-blue-200': isAdminRole(role.name),
+                        'bg-purple-50 text-purple-700 border-purple-200': isStaffRole(role.name),
+                        'bg-gray-50 text-gray-700 border-gray-200': !isAdminRole(role.name) && !isStaffRole(role.name)
+                      }"
+                      class="border px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wider">
+                  {{ role.name }}
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Loop through Grouped Permissions -->
+            <ng-container *ngFor="let group of getGroupedPermissions()">
+              <tr class="bg-gray-50/80 border-y border-gray-200 cursor-pointer hover:bg-gray-100/80 transition-colors" (click)="toggleGroup(group.category)">
+                <td [attr.colspan]="getFilteredRoles().length + 1" class="px-6 py-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">{{ group.displayName }}</span>
+                    <span class="text-[10px] text-gray-400 font-bold">
+                      {{ expandedGroups[group.category] ? 'Thu gọn ▲' : 'Mở rộng ▼' }} ({{ group.permissions.length }} quyền)
+                    </span>
+                  </div>
+                </td>
+              </tr>
+              
+              <ng-container *ngIf="expandedGroups[group.category]">
+                <tr *ngFor="let perm of group.permissions" class="hover:bg-gray-50/50 group transition-colors">
+                  <td class="sticky left-0 bg-white group-hover:bg-gray-50/50 z-10 px-6 py-4 border-r border-b border-gray-100 flex flex-col space-y-1 first-col">
+                    <span class="font-mono text-sm font-bold text-gray-900">{{ perm.name }}</span>
+                    <span class="text-xs text-gray-400 font-medium">{{ perm.description || 'Chưa có mô tả' }}</span>
+                  </td>
+                  
+                  <td *ngFor="let role of getFilteredRoles()" class="px-6 py-4 border-b border-gray-100 text-center align-middle">
+                    <label class="relative inline-flex items-center cursor-pointer" [class.opacity-50]="isAdminRole(role.name)">
+                      <input type="checkbox" 
+                             [checked]="hasPermission(role, perm.name)"
+                             [disabled]="isAdminRole(role.name)"
+                             (change)="toggleMatrixPermission(role, perm.name)"
+                             class="sr-only peer">
+                      <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                  </td>
+                </tr>
+              </ng-container>
+            </ng-container>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  </nz-tab>
+
+  <nz-tab nzTitle="Vai trò (Roles)" (nzClick)="activeTab = 'roles'">
+    <div class="flex justify-between items-center pb-2 border-b border-gray-200">
+      <h3 class="text-base font-bold text-gray-900">Quản lý Vai trò hệ thống</h3>
+      <button class="bg-gray-950 hover:bg-gray-800 text-white text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" 
+              (click)="openCreateRoleModal()">
+        Tạo Vai trò mới
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div *ngFor="let role of roles" 
+           [class.border-blue-200]="isAdminRole(role.name)"
+           [class.shadow-blue-50]="isAdminRole(role.name)"
+           class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow flex flex-col justify-between hover:shadow-md transition-shadow">
+        <div class="space-y-4">
+          <div class="flex items-center space-x-3 pb-3 border-b border-gray-100">
+            <div class="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xs"
+                 [ngClass]="{
+                   'bg-blue-50 text-blue-600': isAdminRole(role.name),
+                   'bg-purple-50 text-purple-600': isStaffRole(role.name),
+                   'bg-gray-100 text-gray-600': !isAdminRole(role.name) && !isStaffRole(role.name)
+                 }">
+              RL
+            </div>
+            <div class="flex flex-col">
+              <h4 class="font-bold text-gray-900 text-sm">{{ role.name }}</h4>
+              <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider mt-0.5">ID: {{ role.id | slice:0:8 }}...</span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-xs font-semibold">
+              <span class="text-gray-400">Số quyền được gán:</span>
+              <span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded">{{ role.permissions.length || 0 }}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <span class="bg-gray-50 border border-gray-200 text-gray-600 text-[9px] font-bold px-2 py-0.5 rounded-full" 
+                    *ngFor="let p of (role.permissions || []).slice(0, 4)">
+                {{ p.split('_')[1] || p }}
+              </span>
+              <span class="bg-gray-950 text-white text-[9px] font-bold px-2 py-0.5 rounded-full" 
+                    *ngIf="role.permissions && role.permissions.length > 4">
+                +{{ role.permissions.length - 4 }} khác
+              </span>
+              <span class="text-gray-400 text-xs italic font-medium" *ngIf="!role.permissions || role.permissions.length === 0">
+                Chưa được phân quyền
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="flex justify-end pt-5 mt-5 border-t border-gray-100">
+          <button class="text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors"
+                  *ngIf="!isSystemRole(role.name)"
+                  (click)="deleteRole(role)">
+            Xóa vai trò
+          </button>
+          <span class="text-gray-400 text-xs font-semibold italic" 
+                *ngIf="isSystemRole(role.name)">
+            Mặc định hệ thống
+          </span>
+        </div>
+      </div>
+    </div>
+  </nz-tab>
+
+  <nz-tab nzTitle="Từ điển Quyền hạn" (nzClick)="activeTab = 'permissions'">
+    <div class="border-b border-gray-200 pb-3">
+      <h3 class="text-base font-bold text-gray-900">Từ điển Quyền hạn (Permissions Glossary)</h3>
+      <p class="text-xs font-medium text-gray-500 mt-1">Thống kê và phân nhóm chi tiết các quyền định nghĩa sẵn trong hệ thống phục vụ thiết kế phân quyền</p>
+    </div>
+
+    <div class="space-y-6">
+      <div class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow" *ngFor="let group of getGroupedPermissions()">
+        <h4 class="text-sm font-extrabold text-gray-900 border-b border-gray-100 pb-3 mb-4 uppercase tracking-wider">
+          {{ group.displayName }}
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-gray-50 border border-gray-100 rounded-lg p-4 flex flex-col space-y-2" *ngFor="let perm of group.permissions">
+            <span class="font-mono text-xs font-bold text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded self-start">
+              {{ perm.name }}
+            </span>
+            <p class="text-xs text-gray-500 font-medium leading-relaxed">{{ perm.description || 'Không có mô tả chi tiết' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nz-tab>
+</nz-tabset>
+
+<!-- Modal: Tạo Vai trò mới -->
+<div class="fixed inset-0 bg-gray-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" *ngIf="showCreateRoleModal">
+  <div class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl shadow-xl max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div class="h-16 flex items-center justify-between px-6 border-b border-gray-200 flex-shrink-0">
+      <h3 class="text-base font-bold text-gray-900">Tạo Vai trò bảo mật mới</h3>
+      <button class="text-gray-400 hover:text-gray-600 text-lg font-bold" (click)="closeCreateRoleModal()">&times;</button>
+    </div>
+    
+    <div class="p-6 overflow-y-auto flex-1 space-y-5">
+      <div class="flex flex-col space-y-1.5">
+        <label for="roleName" class="text-xs font-bold text-gray-700">Tên vai trò <span class="text-rose-500">*</span></label>
+        <div class="flex border border-gray-350 rounded-lg overflow-hidden focus-within:ring-2 focus-within:ring-gray-900 focus-within:border-transparent">
+          <input type="text" 
+                 id="roleName" 
+                 [(ngModel)]="newRoleName" 
+                 placeholder="MANAGER, AUDITOR, SUPERVISOR..." 
+                 class="border-0 px-3 py-2 text-sm font-semibold flex-1 outline-none text-gray-900 w-full">
+        </div>
+        <p class="text-[10px] text-gray-400 font-medium">Tên vai trò sẽ tự động được viết hoa và chuẩn hóa (VD: manager → MANAGER)</p>
+      </div>
+
+      <div class="flex flex-col space-y-1.5">
+        <label class="text-xs font-bold text-gray-700">Chọn các Quyền hạn ban đầu</label>
+        <p class="text-[10px] text-gray-400 font-medium mb-2">Bạn có thể điều chỉnh thêm các quyền này sau trên bảng Ma trận phân quyền.</p>
+        
+        <div class="border border-gray-200 rounded-lg p-4 max-h-[280px] overflow-y-auto bg-gray-50 space-y-4">
+          <div *ngFor="let group of getGroupedPermissions()" class="space-y-2">
+            <h5 class="text-xs font-bold text-gray-800 border-b border-gray-200 pb-1 uppercase tracking-wider">{{ group.displayName }}</h5>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <label *ngFor="let perm of group.permissions"
+                     [class.border-gray-900]="newRolePermissions.has(perm.name)"
+                     [class.bg-gray-100]="newRolePermissions.has(perm.name)"
+                     class="flex items-start space-x-2.5 p-2.5 border border-gray-200 rounded-md bg-white cursor-pointer hover:bg-gray-50 transition-colors">
+                <input type="checkbox" 
+                       [checked]="newRolePermissions.has(perm.name)"
+                       (change)="toggleNewRolePermission(perm.name)"
+                       class="rounded border-gray-350 text-gray-900 focus:ring-gray-900 w-3.5 h-3.5 mt-0.5">
+                <div class="flex flex-col">
+                  <span class="font-mono text-[10px] font-bold text-gray-900">{{ perm.name }}</span>
+                  <span class="text-[9px] text-gray-400 font-semibold mt-0.5">{{ perm.description || 'Không có mô tả' }}</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3 flex-shrink-0">
+      <button class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" 
+              (click)="closeCreateRoleModal()">
+        Hủy bỏ
+      </button>
+      <button class="bg-gray-950 hover:bg-gray-800 text-white text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" 
+              (click)="saveNewRole()" 
+              [disabled]="loading || !newRoleName.trim()">
+        Tạo và Lưu vai trò
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Toast Notifications -->
+<div class="fixed bottom-6 right-6 bg-gray-900 text-white text-sm font-semibold rounded-lg px-6 py-3.5 shadow-xl flex items-center space-x-2 border border-emerald-500 animate-in fade-in slide-in-from-bottom-5 duration-300 z-50" 
+     *ngIf="successMessage">
+  <span>{{ successMessage }}</span>
+</div>
+<div class="fixed bottom-6 right-6 bg-rose-600 text-white text-sm font-semibold rounded-lg px-6 py-3.5 shadow-xl flex items-center space-x-2 border border-rose-500 animate-in fade-in slide-in-from-bottom-5 duration-300 z-50" 
+     *ngIf="error && roles.length > 0">
+  <span>{{ error }}</span>
+</div>

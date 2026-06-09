@@ -1,0 +1,38 @@
+.profile-tabs {
+  ::ng-deep .ant-tabs-nav {
+    margin-bottom: 24px;
+    
+    .ant-tabs-tab {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      color: #9ca3af;
+      border-radius: 12px 12px 0 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 12px 24px;
+      font-weight: 500;
+      
+      &:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      
+      &.ant-tabs-tab-active {
+        background: rgba(37, 99, 235, 0.1);
+        border-color: rgba(37, 99, 235, 0.3);
+        border-bottom-color: transparent;
+        color: #60a5fa; // blue-400
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+::ng-deep .ant-empty-image {
+  height: 120px !important;
+}
+
+::ng-deep .ant-empty-description {
+  color: #9ca3af !important;
+  font-size: 16px;
+  margin-top: 16px;
+}

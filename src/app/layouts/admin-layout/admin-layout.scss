@@ -1,0 +1,395 @@
+/* =====================================================
+   ADMIN LAYOUT — Muse Dashboard Style
+   Must override global dark theme from _theme.scss
+   ===================================================== */
+
+.admin-root {
+  min-height: 100vh;
+  background: #f8f9fa !important;
+
+  /* Reset dark-theme body bleeding into admin */
+  color: #141414 !important;
+
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Override global dark background for ant-layout */
+  ::ng-deep .ant-layout {
+    background: #f8f9fa !important;
+  }
+
+  /* Override glassmorphism cards for admin only */
+  ::ng-deep .ant-card {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    border: none !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+    border-radius: 12px !important;
+    color: #141414 !important;
+
+    .ant-card-head {
+      background: #ffffff !important;
+      border-bottom: 1px solid #f0f0f0 !important;
+      color: #141414 !important;
+    }
+  }
+
+  /* Override ant-table in admin */
+  ::ng-deep .ant-table {
+    background: #ffffff !important;
+    color: #141414 !important;
+  }
+
+  ::ng-deep .ant-table-thead > tr > th {
+    background: #fafafa !important;
+    color: #8c8c8c !important;
+    border-bottom: 1px solid #f0f0f0 !important;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  ::ng-deep .ant-table-tbody > tr > td {
+    border-bottom: 1px solid #f5f5f5 !important;
+    color: #141414 !important;
+  }
+
+  ::ng-deep .ant-table-tbody > tr.ant-table-row:hover > td {
+    background: #fafafa !important;
+  }
+
+  /* Override inputs in admin */
+  ::ng-deep .ant-input,
+  ::ng-deep .ant-input-affix-wrapper {
+    background: #ffffff !important;
+    border: 1px solid #d9d9d9 !important;
+    color: #141414 !important;
+
+    &:hover, &:focus {
+      border-color: #1890ff !important;
+      box-shadow: 0 0 0 2px rgba(24,144,255,0.1) !important;
+    }
+  }
+
+  ::ng-deep .ant-select-selector {
+    background: #ffffff !important;
+    border: 1px solid #d9d9d9 !important;
+    color: #141414 !important;
+  }
+
+  ::ng-deep .ant-form-item-label > label {
+    color: #595959 !important;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  ::ng-deep .ant-modal-content,
+  ::ng-deep .ant-modal-header {
+    background: #ffffff !important;
+    color: #141414 !important;
+  }
+}
+
+/* ============== SIDER ============== */
+.admin-sider {
+  background: #ffffff !important;
+  position: sticky !important;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+
+  &::-webkit-scrollbar { width: 0; }
+
+  ::ng-deep .ant-layout-sider-children {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  ::ng-deep .ant-layout-sider-trigger {
+    background: #ffffff !important;
+    color: #8c8c8c;
+    border-top: 1px solid #f0f0f0;
+
+    &:hover {
+      color: #1890ff;
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px;
+
+  .brand-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #141414;
+    letter-spacing: 0.5px;
+  }
+}
+
+.sider-divider {
+  border: none;
+  border-top: 1px solid #f0f0f0;
+  margin: 0 20px 8px;
+}
+
+/* ============== MENU ============== */
+.admin-menu {
+  flex: 1;
+  border-right: none !important;
+  background: transparent !important;
+  padding: 8px 12px;
+
+  ::ng-deep .ant-menu-item {
+    border-radius: 8px;
+    height: 46px;
+    line-height: 46px;
+    margin-bottom: 4px !important;
+    padding: 0 16px !important;
+    display: flex;
+    align-items: center;
+    transition: background 0.2s, color 0.2s;
+    color: #595959;
+    background: transparent;
+
+    a {
+      display: flex;
+      align-items: center;
+      color: inherit;
+      width: 100%;
+    }
+
+    .icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: rgba(0,0,0,0.04);
+      margin-right: 12px;
+      flex-shrink: 0;
+      transition: background 0.2s;
+
+      svg path {
+        fill: #595959;
+        transition: fill 0.2s;
+      }
+    }
+
+    .label {
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    &:hover {
+      color: #141414;
+      background: rgba(0,0,0,0.03) !important;
+
+      .icon {
+        background: rgba(0,0,0,0.06);
+      }
+    }
+
+    &.ant-menu-item-selected {
+      background: transparent !important;
+      color: #141414;
+
+      &::after { display: none; }
+
+      .icon {
+        background: #1890ff;
+
+        svg path {
+          fill: #ffffff;
+        }
+      }
+
+      .label {
+        font-weight: 600;
+        color: #141414;
+      }
+    }
+  }
+}
+
+/* ============== ASIDE FOOTER ============== */
+.aside-footer {
+  padding: 16px;
+  border-top: 1px solid #f0f0f0;
+
+  .footer-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .user-avatar {
+      background: #1890ff;
+      color: #fff;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      .user-name {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #141414;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .user-role {
+        font-size: 0.7rem;
+        color: #8c8c8c;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+    }
+
+    .logout-btn {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 6px;
+      border-radius: 6px;
+      transition: background 0.2s;
+
+      &:hover {
+        background: rgba(255,77,79,0.08);
+
+        svg path {
+          fill: #ff4d4f;
+        }
+      }
+    }
+  }
+}
+
+/* ============== HEADER ============== */
+.admin-header {
+  background: transparent !important;
+  padding: 0 32px;
+  height: auto;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1;
+
+  ::ng-deep .ant-breadcrumb {
+    margin-bottom: 4px;
+
+    .ant-breadcrumb-link a,
+    .ant-breadcrumb-link {
+      color: #8c8c8c;
+      font-size: 0.8rem;
+    }
+
+    .ant-breadcrumb-separator {
+      color: #d9d9d9;
+    }
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #141414;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    .btn-sign-in {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #595959;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
+
+      &:hover {
+        color: #1890ff;
+      }
+    }
+  }
+}
+
+/* ============== CONTENT ============== */
+.admin-main {
+  background: #f8f9fa !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-content {
+  padding: 16px 24px;
+  background: transparent !important;
+  flex: 1;
+  overflow: auto;
+}
+
+/* ====== Admin Tabs (nz-tabset card style override) — global for all admin views ====== */
+.admin-root ::ng-deep .admin-tabs {
+  .ant-tabs-nav {
+    margin-bottom: 16px !important;
+
+    &::before {
+      border-bottom: none !important;
+    }
+  }
+
+  .ant-tabs-tab {
+    background: #f5f5f5 !important;
+    border: 1px solid #e8e8e8 !important;
+    border-radius: 8px !important;
+    padding: 8px 18px !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    color: #8c8c8c !important;
+    margin-right: 6px !important;
+    transition: all 0.2s !important;
+
+    &:hover {
+      color: #1890ff !important;
+      background: #e6f4ff !important;
+      border-color: #91caff !important;
+    }
+  }
+
+  .ant-tabs-tab-active {
+    background: #ffffff !important;
+    border-color: #d9d9d9 !important;
+    border-bottom-color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06) !important;
+
+    .ant-tabs-tab-btn {
+      color: #141414 !important;
+      font-weight: 600 !important;
+    }
+  }
+
+  .ant-tabs-content-holder {
+    border: none !important;
+  }
+}

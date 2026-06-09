@@ -1,0 +1,108 @@
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900 tracking-tight">Quản lý Phiên Đăng Nhập</h1>
+      <p class="text-sm text-gray-500 mt-1">Theo dõi và quản lý các phiên truy cập của người dùng trên hệ thống</p>
+    </div>
+  </div>
+
+  <!-- Filters & Search -->
+  <div class="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow border border-gray-100 p-4">
+    <div class="flex flex-col sm:flex-row gap-4">
+      <div class="flex-1 relative">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
+        </div>
+        <input type="text" [(ngModel)]="searchTerm" (keyup)="filterSessions()"
+          class="block w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm transition-colors"
+          placeholder="Tìm kiếm theo Tên, Email hoặc IP...">
+      </div>
+      <button (click)="loadSessions()" class="inline-flex items-center justify-center px-4 py-2 border border-gray-200 rounded-lg shadow-md hover:shadow-lg transition-shadow text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 hover:text-emerald-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors">
+        <i data-lucide="refresh-cw" class="w-4 h-4 mr-2" [class.animate-spin]="loading"></i>
+        Làm mới
+      </button>
+    </div>
+  </div>
+
+  <!-- Sessions List -->
+  <div class="bg-white shadow-md hover:shadow-lg transition-shadow rounded-xl border border-gray-100 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50/50">
+          <tr>
+            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Người dùng</th>
+            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">IP / Thiết bị</th>
+            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Thời gian truy cập</th>
+            <th scope="col" class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Trạng thái</th>
+            <th scope="col" class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 bg-white">
+          <tr *ngIf="loading && sessions.length === 0">
+            <td colspan="5" class="px-6 py-12 text-center text-gray-500">
+              <div class="flex justify-center mb-2">
+                <div class="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+              </div>
+              Đang tải dữ liệu...
+            </td>
+          </tr>
+          
+          <tr *ngIf="!loading && filteredSessions.length === 0">
+            <td colspan="5" class="px-6 py-12 text-center text-gray-500">
+              <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
+                <i data-lucide="history" class="w-8 h-8 text-gray-400"></i>
+              </div>
+              <p>Không tìm thấy phiên đăng nhập nào.</p>
+            </td>
+          </tr>
+
+          <tr *ngFor="let session of filteredSessions" class="hover:bg-gray-50/80 transition-colors">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center">
+                <div class="h-10 w-10 flex-shrink-0 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-bold">
+                  {{ session.username ? session.username.charAt(0).toUpperCase() : 'U' }}
+                </div>
+                <div class="ml-4">
+                  <div class="text-sm font-medium text-gray-900">{{ session.username || 'N/A' }}</div>
+                  <div class="text-sm text-gray-500">{{ session.email || 'N/A' }}</div>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="text-sm text-gray-900 flex items-center gap-2 mb-2">
+                <i data-lucide="globe" class="w-4 h-4 text-gray-400"></i>
+                <span class="font-medium">{{ session.ipAddress || 'Unknown' }}</span>
+              </div>
+              <div class="text-xs text-gray-500 flex items-start gap-2 max-w-md break-words whitespace-normal" [title]="session.userAgent">
+                <i data-lucide="laptop" class="w-4 h-4 text-gray-400 flex-shrink-0 mt-0.5"></i>
+                <span class="leading-relaxed">{{ session.userAgent || 'Unknown Device' }}</span>
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <div><span class="text-gray-900">Login:</span> {{ session.issuedAt | date:'dd/MM/yyyy HH:mm:ss' }}</div>
+              <div *ngIf="session.revokedAt"><span class="text-gray-900">Revoke:</span> {{ session.revokedAt | date:'dd/MM/yyyy HH:mm:ss' }}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span *ngIf="session.active" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-200">
+                <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5"></span>
+                Đang hoạt động
+              </span>
+              <span *ngIf="!session.active" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 border border-gray-200">
+                <span class="w-1.5 h-1.5 bg-gray-500 rounded-full mr-1.5"></span>
+                Đã thu hồi
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <button *ngIf="session.active" (click)="revokeSession(session.id)" 
+                class="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-colors">
+                <i data-lucide="power-off" class="w-3.5 h-3.5 mr-1.5"></i>
+                Thu hồi
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

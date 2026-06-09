@@ -3,9 +3,9 @@ import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
-import { environment } from '../../../environments/environment';
-import { AuthService } from '../services/auth.service';
-import { StorageService } from '../services/storage.service';
+import { environment } from '@environments/environment';
+import { AuthService } from '@core/services/auth.service';
+import { StorageService } from '@core/services/storage.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // Inject các service cần thiết
@@ -38,8 +38,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(authReq).pipe(
     catchError((error: HttpErrorResponse) => {
-      // CHỈ xử lý nếu KHÔNG phải đang ở trang login/register
-      const isAuthPath = req.url.includes('/auth/login') || req.url.includes('/auth/register');
+      // CHỈ xử lý nếu KHÔNG phải đang ở trang login/register/password-policy
+      const isAuthPath = req.url.includes('/auth/login') || req.url.includes('/auth/register') || req.url.includes('/auth/password-policy');
       
       if (!isAuthPath) {
         if (error.status === 401) {

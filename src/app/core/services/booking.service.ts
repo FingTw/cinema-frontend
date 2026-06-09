@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
+import { environment } from '@environments/environment';
 import { Observable } from 'rxjs';
 
 export interface SeatStatus {
@@ -50,6 +50,7 @@ export interface BookingDetail {
   paymentTransactionId: string;
   createdAt: string;
   seats: SeatInfo[];
+  checkedIn: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -83,5 +84,10 @@ export class BookingService {
   /** Bán vé trực tiếp tại quầy (Staff) */
   createDirectBooking(request: CreateBookingRequest): Observable<BookingResponse> {
     return this.http.post<BookingResponse>(`${this.apiUrl}/admin/bookings/direct`, request);
+  }
+
+  /** In vé/hóa đơn Jasper (Staff) */
+  printTicket(bookingId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/admin/reports/bookings/${bookingId}/receipt/pdf`, { responseType: 'blob' });
   }
 }

@@ -1,9 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
+import { environment } from '@environments/environment';
 import { Observable, tap, switchMap } from 'rxjs';
 import * as forge from 'node-forge';
-import { StorageService } from './storage.service';
+import { StorageService } from '@core/services/storage.service';
 
 export interface AuthResponse {
   token: string;
@@ -111,5 +111,9 @@ export class AuthService {
         return this.http.post(`${this.apiUrl}/register`, encryptedData);
       })
     );
+  }
+
+  getPasswordPolicy(): Observable<any> {
+    return this.http.get(`${this.apiUrl}/password-policy`);
   }
 }

@@ -1,0 +1,150 @@
+<div class="space-y-6">
+  <!-- Header Card -->
+  <div class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+    <div>
+      <h2 class="text-xl font-bold text-gray-900">Quản lý Suất Chiếu</h2>
+      <p class="text-xs font-medium text-gray-500 mt-1">Lên lịch suất chiếu phim cho các phòng và thiết lập giá vé tương ứng</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="bg-gray-950 hover:bg-gray-800 text-white text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" (click)="openModal()">
+        + Xếp Suất Chiếu Mới
+      </button>
+      <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" (click)="loadShowtimes()">
+        Làm mới
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex flex-col items-center justify-center min-h-[300px] space-y-4">
+    <div class="w-10 h-10 border-4 border-gray-200 border-t-gray-900 rounded-full animate-spin"></div>
+    <p class="text-gray-500 font-medium text-sm">Đang tải...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm font-semibold">
+    {{ error }}
+  </div>
+
+  <!-- Table Container -->
+  <div *ngIf="!loading && !error" class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl shadow-md hover:shadow-lg transition-shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left text-sm text-gray-600">
+        <thead>
+          <tr class="bg-gray-50 border-b border-gray-200">
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Phim</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Phòng</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Giờ bắt đầu</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Giờ kết thúc</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Trạng thái</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <tr *ngFor="let st of showtimes"
+              [class.opacity-50]="st.status === 'CANCELLED'"
+              [class.bg-gray-50]="st.status === 'CANCELLED'"
+              class="hover:bg-gray-50/50 transition-colors">
+            <td class="px-6 py-4">
+              <div class="font-bold text-gray-900 text-sm">{{ st.movieTitle }}</div>
+              <div class="text-xs text-gray-400 font-medium mt-0.5">{{ st.movieDuration }} phút</div>
+            </td>
+            <td class="px-6 py-4 font-semibold text-gray-700">{{ st.roomName }}</td>
+            <td class="px-6 py-4 font-medium text-gray-600">{{ st.startTime | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="px-6 py-4 font-medium text-gray-600">{{ st.endTime | date:'dd/MM/yyyy HH:mm' }}</td>
+            <td class="px-6 py-4">
+              <span [ngClass]="{
+                      'bg-sky-50 text-sky-700 border-sky-200': st.status === 'SCHEDULED',
+                      'bg-emerald-50 text-emerald-700 border-emerald-200': st.status === 'PLAYING',
+                      'bg-gray-50 text-gray-700 border-gray-200': st.status === 'COMPLETED',
+                      'bg-rose-50 text-rose-700 border-rose-200': st.status === 'CANCELLED'
+                    }"
+                    class="border px-2.5 py-1 rounded-full text-xs font-semibold">
+                {{ st.status === 'SCHEDULED' ? 'Đã lên lịch' :
+                   st.status === 'PLAYING' ? 'Đang chiếu' :
+                   st.status === 'COMPLETED' ? 'Đã chiếu' : 'Đã hủy' }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-right">
+              <div class="inline-flex space-x-2">
+                <button class="bg-amber-50 border border-amber-200 text-amber-600 hover:bg-amber-100 text-xs font-semibold rounded-md px-3 py-1.5 transition-colors" *ngIf="st.status === 'SCHEDULED'" (click)="cancelShowtime(st.id!)">
+                  Hủy
+                </button>
+                <button class="bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-semibold rounded-md px-3 py-1.5 transition-colors" (click)="deleteShowtime(st.id!)">
+                  Xóa
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="showtimes.length === 0">
+            <td colspan="6" class="text-center py-10 text-gray-400 font-medium">Chưa có suất chiếu nào</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Modal: Create Showtime -->
+  <div class="fixed inset-0 bg-gray-950/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" *ngIf="showModal" (click)="closeModal()">
+    <div class="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-lg flex flex-col max-h-[90vh] overflow-hidden" (click)="$event.stopPropagation()">
+      <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+        <h3 class="text-base font-bold text-gray-900">Xếp Suất Chiếu Mới</h3>
+        <button class="text-gray-400 hover:text-gray-600 text-2xl font-light leading-none" (click)="closeModal()">&times;</button>
+      </div>
+      <div class="px-6 py-5 overflow-y-auto space-y-4">
+        <!-- Conflict warning -->
+        <div *ngIf="conflictError" class="bg-rose-50 border border-rose-200 text-rose-700 p-4 rounded-lg text-xs font-semibold whitespace-pre-line">
+          CẢNH BÁO: {{ conflictError }}
+        </div>
+
+        <!-- Movie -->
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">Chọn Phim</label>
+          <select class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-900" [(ngModel)]="formMovieId">
+            <option value="">-- Chọn Phim --</option>
+            <option *ngFor="let m of movies" [value]="m.id">{{ m.title }} ({{ m.durationMinutes }} phút)</option>
+          </select>
+        </div>
+
+        <!-- Room -->
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">Chọn Phòng Chiếu</label>
+          <select class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-900" [(ngModel)]="formRoomId">
+            <option value="">-- Chọn Phòng --</option>
+            <option *ngFor="let r of rooms" [value]="r.id">{{ r.name }} ({{ r.totalSeats }} ghế)</option>
+          </select>
+        </div>
+
+        <!-- Start Time -->
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-gray-700 uppercase tracking-wider">Giờ bắt đầu chiếu</label>
+          <input type="datetime-local" class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-900" [(ngModel)]="formStartTime">
+          <small class="text-xs text-gray-400 block mt-1 font-medium">* Hệ thống tự tính giờ kết thúc = Thời lượng phim + 15 phút dọn rạp</small>
+        </div>
+
+        <!-- Price Grid -->
+        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200/60 mt-4 space-y-3">
+          <span class="text-xs font-bold text-gray-500 uppercase tracking-wider block">Bảng Giá Ghế (đ)</span>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold text-gray-600 uppercase">Standard</label>
+              <input type="number" class="w-full rounded-md border border-gray-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-900" [(ngModel)]="formPriceStandard">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold text-gray-600 uppercase">VIP</label>
+              <input type="number" class="w-full rounded-md border border-gray-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-900" [(ngModel)]="formPriceVip">
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold text-gray-600 uppercase">Couple</label>
+              <input type="number" class="w-full rounded-md border border-gray-200 px-2.5 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-900" [(ngModel)]="formPriceCouple">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3 bg-gray-50">
+        <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" (click)="closeModal()">Hủy</button>
+        <button class="bg-gray-950 hover:bg-gray-800 text-white text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" (click)="submitShowtime()">Xếp lịch chiếu</button>
+      </div>
+    </div>
+  </div>
+</div>

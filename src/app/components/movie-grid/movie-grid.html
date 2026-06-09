@@ -1,0 +1,29 @@
+<section class="max-w-7xl mx-auto px-6 py-12">
+  <div class="space-y-8">
+    <div class="border-b border-zinc-800/80 pb-4">
+      <h2 
+        class="text-2xl font-black tracking-wider text-white border-l-4 pl-4 uppercase"
+        [ngClass]="accentClass"
+      >
+        {{ title }}
+      </h2>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="movies.length === 0" class="text-center py-16 text-zinc-500 bg-zinc-900/10 rounded-2xl border border-dashed border-zinc-800/60">
+      <span class="text-3xl block mb-2">🎬</span>
+      Hiện chưa có phim nào trong danh mục này.
+    </div>
+
+    <!-- Movie Grid -->
+    <div *ngIf="movies.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+      <app-movie-card 
+        *ngFor="let movie of movies; let i = index" 
+        [movie]="movie" 
+        [index]="i"
+        class="transform hover:-translate-y-1 transition duration-300"
+      >
+      </app-movie-card>
+    </div>
+  </div>
+</section>

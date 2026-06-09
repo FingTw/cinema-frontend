@@ -1,0 +1,38 @@
+@use 'variables' as *;
+
+body {
+  background-color: $bg-dark;
+  background-image: 
+    radial-gradient(circle at 15% 50%, rgba($neon-primary, 0.05), transparent 25%),
+    radial-gradient(circle at 85% 30%, rgba($neon-secondary, 0.05), transparent 25%);
+  background-attachment: fixed;
+  color: $text-primary;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  min-height: 100vh;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba($neon-primary, 0.3);
+  color: #fff;
+}
+
+// Custom Scrollbar
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: $bg-darker; 
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba($neon-primary, 0.3); 
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba($neon-primary, 0.6); 
+}

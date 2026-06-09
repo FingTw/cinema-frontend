@@ -1,0 +1,51 @@
+@use 'variables' as *;
+
+// Override Ant Design Globals to match Dark Theme
+.ant-layout {
+  background: transparent !important;
+}
+
+// Override Ant Cards to be glassmorphism
+.ant-card {
+  background: $bg-card !important;
+  backdrop-filter: blur($glass-blur) !important;
+  border: 1px solid $glass-border !important;
+  color: $text-primary !important;
+  
+  .ant-card-head {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+    color: $text-primary !important;
+  }
+}
+
+// Override Ant Inputs
+.ant-input {
+  background: rgba(0, 0, 0, 0.3) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: $text-primary !important;
+  
+  &:hover, &:focus {
+    border-color: $neon-primary !important;
+    box-shadow: 0 0 5px rgba($neon-primary, 0.3) !important;
+  }
+}
+
+// Override Ant Tables
+.ant-table {
+  background: transparent !important;
+  color: $text-primary !important;
+}
+
+.ant-table-thead > tr > th {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: $neon-primary !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.ant-table-tbody > tr.ant-table-row:hover > td {
+  background: rgba($neon-primary, 0.05) !important;
+}

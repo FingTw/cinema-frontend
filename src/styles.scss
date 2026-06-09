@@ -1,0 +1,21 @@
+// Custom Architecture (Must be before any other rules or @import)
+@use './fonts.scss' as *;
+@use './styles/variables' as *;
+@use './styles/theme' as *;
+@use './styles/animations' as *;
+@use './styles/button-custom' as *;
+@use './styles/card-custom' as *;
+@use './styles/ant-design-override' as *;
+
+@import 'ng-zorro-antd/ng-zorro-antd.css';
+
+// Tailwind CSS
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// Preserve old admin theme resets just in case
+.admin-theme a { color: inherit; text-decoration: none; }
+.admin-theme button { border: none; background: none; font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; cursor: pointer; padding: 0; }
+.admin-theme input, .admin-theme select, .admin-theme textarea { font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; }
+.admin-theme table { border-collapse: collapse; }

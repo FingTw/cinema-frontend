@@ -1,0 +1,48 @@
+<header class="glass-header">
+  <div class="logo">
+    <a routerLink="/">SYS<span>CINEMA</span></a>
+  </div>
+
+  <nav class="nav-links">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+      >Trang Chủ</a
+    >
+    <a routerLink="/movies" routerLinkActive="active">Phim Đang Chiếu</a>
+    <a routerLink="/theaters" routerLinkActive="active">Cụm Rạp</a>
+  </nav>
+
+  <div class="auth-actions">
+    @if (authService.currentUser()) {
+      <div class="user-menu" nz-dropdown [nzDropdownMenu]="userMenu" nzPlacement="bottomRight">
+        <span class="welcome-text">Xin chào, <strong>{{ authService.currentUser() }}</strong> <span nz-icon nzType="down"></span></span>
+      </div>
+      <nz-dropdown-menu #userMenu="nzDropdownMenu">
+        <ul nz-menu>
+          <li nz-menu-item routerLink="/profile">
+            <span nz-icon nzType="user" nzTheme="outline" style="margin-right: 8px;"></span>
+            Trang cá nhân
+          </li>
+          @if (hasRole('ADMIN')) {
+            <li nz-menu-item routerLink="/admin">
+              <span nz-icon nzType="setting" nzTheme="outline" style="margin-right: 8px;"></span>
+              Quản trị hệ thống
+            </li>
+          }
+          @if (hasRole('STAFF') || hasRole('ADMIN')) {
+            <li nz-menu-item routerLink="/staff/pos">
+              <span nz-icon nzType="desktop" nzTheme="outline" style="margin-right: 8px;"></span>
+              Bán vé tại quầy (POS)
+            </li>
+          }
+          <li nz-menu-divider></li>
+          <li nz-menu-item nzDanger (click)="authService.logout()">
+            <span nz-icon nzType="logout" nzTheme="outline" style="margin-right: 8px;"></span>
+            Đăng xuất
+          </li>
+        </ul>
+      </nz-dropdown-menu>
+    } @else {
+      <button class="btn-login" routerLink="/login">Đăng Nhập</button>
+    }
+  </div>
+</header>

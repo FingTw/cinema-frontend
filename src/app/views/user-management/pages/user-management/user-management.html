@@ -1,0 +1,183 @@
+<div class="space-y-6">
+  <!-- Header Card -->
+  <div class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+    <div>
+      <h2 class="text-xl font-bold text-gray-900">Quản lý Người dùng</h2>
+      <p class="text-xs font-medium text-gray-500 mt-1">
+        Tổng số: <span class="font-bold text-gray-700">{{ users.length }}</span> tài khoản | 
+        Trực tuyến: <span class="font-bold text-emerald-600">{{ getOnlineCount() }}</span>
+      </p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" 
+              (click)="loadUsers()" 
+              [disabled]="loading">
+        Tải lại dữ liệu
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex flex-col items-center justify-center min-h-[300px] space-y-4">
+    <div class="w-10 h-10 border-4 border-gray-200 border-t-gray-900 rounded-full animate-spin"></div>
+    <p class="text-gray-500 font-medium">Đang tải dữ liệu hệ thống...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm font-semibold">
+    {{ error }}
+  </div>
+
+  <!-- Table Card -->
+  <div *ngIf="!loading && !error" class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl shadow-md hover:shadow-lg transition-shadow overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full border-collapse text-left">
+        <thead>
+          <tr class="bg-gray-50 border-b border-gray-200">
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Người dùng</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Email</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Phân quyền</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-center">Truy cập</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Trạng thái</th>
+            <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Hành động</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <tr *ngFor="let user of users" 
+              [class.bg-gray-50]="user.id === authService.currentUserId()"
+              class="hover:bg-gray-50/50 transition-colors">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full bg-gray-100 border border-gray-200 text-gray-700 font-bold flex items-center justify-center text-xs">
+                  {{ user.username.charAt(0).toUpperCase() }}
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="font-semibold text-gray-900 text-sm">{{ user.username }}</span>
+                  <span *ngIf="user.id === authService.currentUserId()" 
+                        class="bg-gray-950 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
+                    BẠN
+                  </span>
+                </div>
+              </div>
+            </td>
+            
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+              {{ user.email || 'N/A' }}
+            </td>
+            
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="relative inline-block text-left">
+                <button class="flex items-center justify-between border border-gray-200 rounded-lg px-3 py-1.5 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50 space-x-2 shadow-md hover:shadow-lg transition-shadow min-w-[140px]"
+                        (click)="toggleRolesDropdown(user.id, $event)" 
+                        [disabled]="user.id === authService.currentUserId()">
+                  <div class="flex flex-wrap gap-1 max-w-[120px]">
+                    <span *ngFor="let r of (user.roles || '').split(',')" 
+                          [ngClass]="{
+                            'bg-blue-50 text-blue-700 border-blue-200': r.trim() === 'ADMIN',
+                            'bg-purple-50 text-purple-700 border-purple-200': r.trim() === 'STAFF',
+                            'bg-gray-50 text-gray-700 border-gray-200': r.trim() !== 'ADMIN' && r.trim() !== 'STAFF'
+                          }"
+                          class="border text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider">
+                      {{ r.trim() }}
+                    </span>
+                    <span *ngIf="!user.roles" class="text-gray-400 font-medium">N/A</span>
+                  </div>
+                  <span class="text-gray-400 text-[10px]">▼</span>
+                </button>
+                
+                <div class="absolute left-0 mt-1.5 w-44 bg-white border border-gray-200 shadow-md rounded-xl rounded-lg shadow-lg z-30 p-2 space-y-1" 
+                     *ngIf="openRolesId === user.id" 
+                     (click)="$event.stopPropagation()">
+                  <label *ngFor="let r of availableRoles" class="flex items-center space-x-2 px-2 py-1.5 hover:bg-gray-50 rounded-md cursor-pointer text-xs font-semibold text-gray-700">
+                    <input type="checkbox" 
+                           [checked]="hasRole(user, r)" 
+                           (change)="toggleRole(user, r)"
+                           class="rounded border-gray-300 text-gray-900 focus:ring-gray-900 w-3.5 h-3.5">
+                    <span>{{ r }}</span>
+                  </label>
+                </div>
+              </div>
+            </td>
+            
+            <td class="px-6 py-4 whitespace-nowrap text-center">
+              <span class="w-2.5 h-2.5 rounded-full inline-block border border-white shadow-md hover:shadow-lg transition-shadow"
+                    [ngClass]="user.isOnline ? 'bg-emerald-500' : 'bg-gray-300'"
+                    [title]="user.isOnline ? 'Đang trực tuyến' : 'Ngoại tuyến'">
+              </span>
+            </td>
+            
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span [ngClass]="user.isBlocked ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
+                    class="border text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                {{ user.isBlocked ? 'Bị khóa' : 'Hoạt động' }}
+              </span>
+            </td>
+            
+            <td class="px-6 py-4 whitespace-nowrap text-right text-xs font-semibold">
+              <div class="flex justify-end items-center space-x-2" *ngIf="user.id !== authService.currentUserId()">
+                <button class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-md px-3 py-1.5 transition-colors shadow-md hover:shadow-lg transition-shadow" 
+                        *ngIf="user.isOnline" 
+                        (click)="kickUser(user)" 
+                        title="Chặn phiên">
+                  Kích
+                </button>
+                <button class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 rounded-md px-3 py-1.5 transition-colors shadow-md hover:shadow-lg transition-shadow" 
+                        (click)="toggleBlock(user)">
+                  {{ user.isBlocked ? 'Mở khóa' : 'Khóa' }}
+                </button>
+              </div>
+              <span *ngIf="user.id === authService.currentUserId()" class="text-gray-400 text-xs font-semibold italic">
+                Đang quản trị
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Quản lý quyền hạn -->
+<div class="fixed inset-0 bg-gray-950/40 backdrop-blur-sm z-50 flex items-center justify-center p-4" *ngIf="showPermissionsModal">
+  <div class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl shadow-xl max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+    <div class="h-16 flex items-center justify-between px-6 border-b border-gray-200 flex-shrink-0">
+      <h3 class="text-base font-bold text-gray-900">Quản lý quyền hạn: {{ selectedUser?.username }}</h3>
+      <button class="text-gray-400 hover:text-gray-600 text-lg font-bold" (click)="closePermissionsModal()">&times;</button>
+    </div>
+    
+    <div class="p-6 overflow-y-auto flex-1">
+      <p class="text-sm font-medium text-gray-500 mb-4">Gán quyền trực tiếp cho người dùng (ngoài các quyền từ Vai trò)</p>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div *ngFor="let perm of allPermissions" 
+             (click)="togglePermission(perm.name)"
+             [class.border-gray-900]="isPermissionSelected(perm.name)"
+             [class.bg-gray-50]="isPermissionSelected(perm.name)"
+             class="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+          <div [class.bg-gray-950]="isPermissionSelected(perm.name)"
+               [class.border-gray-900]="isPermissionSelected(perm.name)"
+               [class.text-white]="isPermissionSelected(perm.name)"
+               class="w-5 h-5 rounded border border-gray-300 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+            <span *ngIf="isPermissionSelected(perm.name)">✓</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-xs font-bold text-gray-800">{{ perm.name }}</span>
+            <span class="text-[10px] text-gray-400 font-medium mt-0.5">{{ perm.description }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3 flex-shrink-0">
+      <button class="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" 
+              (click)="closePermissionsModal()">
+        Hủy
+      </button>
+      <button class="bg-gray-950 hover:bg-gray-800 text-white text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow" 
+              (click)="savePermissions()" 
+              [disabled]="loading">
+        {{ loading ? 'Đang lưu...' : 'Lưu thay đổi' }}
+      </button>
+    </div>
+  </div>
+</div>

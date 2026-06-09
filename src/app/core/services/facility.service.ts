@@ -1,8 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
+import { environment } from '@environments/environment';
 import { Observable } from 'rxjs';
-import { Room, Seat } from '../../features/admin/domain/models/facility.model';
+import { Room, Seat } from '@common/models/facility.model';
 
 @Injectable({
   providedIn: 'root'

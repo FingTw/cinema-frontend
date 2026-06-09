@@ -1,5 +1,5 @@
 import { HttpInterceptorFn, HttpResponse, HttpErrorResponse } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
+import { environment } from '@environments/environment';
 import * as CryptoJS from 'crypto-js';
 import { map, catchError, throwError } from 'rxjs';
 

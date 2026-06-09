@@ -1,0 +1,210 @@
+<div class="bg-black min-h-screen text-white flex flex-col">
+  <app-header></app-header>
+
+  <div class="container mx-auto p-4 md:p-6 pt-20 md:pt-24 flex-grow">
+    <div class="mb-6 flex items-center gap-4 border-b border-white/10 pb-4">
+      <nz-avatar nzSize="large" nzIcon="user" class="bg-blue-600 shadow-[0_0_15px_rgba(37,99,235,0.5)]"></nz-avatar>
+      <div>
+        <h1 class="text-2xl font-bold text-white mb-1 tracking-tight">Hồ Sơ Của Bạn</h1>
+        <p class="text-gray-400 text-xs">Quản lý thông tin tài khoản và lịch sử đặt vé.</p>
+      </div>
+    </div>
+
+    <!-- MAIN GRID: 1/3 (Profile) and 2/3 (Tickets) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8" *ngIf="profile">
+      
+      <!-- LEFT COLUMN: Profile Info (4/12 -> 1/3) -->
+      <div class="lg:col-span-4">
+        <nz-card [nzLoading]="loadingProfile" class="bg-[#0a0a0a] shadow-[0_4px_20px_rgba(255,255,255,0.06)] border border-white/5 rounded-xl sticky top-24" [nzBordered]="false">
+          
+          <div class="flex flex-col items-center mb-6">
+            <!-- Avatar -->
+            <div class="relative mb-3 group">
+              <nz-avatar [nzSize]="90" [nzText]="profile.username | slice:0:1 | uppercase" class="bg-gradient-to-br from-blue-500 to-purple-600 shadow-[0_0_15px_rgba(99,102,241,0.4)] text-4xl font-bold border-2 border-[#1a1a1a] transition-transform duration-300 group-hover:scale-105"></nz-avatar>
+            </div>
+            
+            <h2 class="text-lg font-bold text-white mb-1 text-center truncate w-full">{{ profile.username }}</h2>
+            <p class="text-xs text-gray-400 text-center capitalize">Vai trò: <span class="text-blue-400 font-medium">{{ profile.roles[0] || 'User' | lowercase }}</span></p>
+          </div>
+
+          <!-- Real Profile Information -->
+          <div class="space-y-4 w-full px-1">
+            <!-- Username field -->
+            <div>
+              <label class="block text-gray-500 text-[10px] uppercase tracking-widest font-bold mb-1">Tên đăng nhập</label>
+              <p class="text-gray-300 text-sm font-medium bg-[#000] p-2.5 rounded-lg border border-white/5">{{ profile.username }}</p>
+            </div>
+
+            <!-- Email field -->
+            <div>
+              <label class="block text-gray-500 text-[10px] uppercase tracking-widest font-bold mb-1">Email</label>
+              
+              <!-- Display Mode -->
+              <ng-container *ngIf="!isEditMode">
+                <p class="text-gray-300 text-sm font-medium bg-[#000] p-2.5 rounded-lg border border-white/5 break-all">{{ profile.email }}</p>
+              </ng-container>
+
+              <!-- Edit Mode -->
+              <ng-container *ngIf="isEditMode">
+                <nz-input-group nzPrefixIcon="mail" class="bg-[#000] border-blue-500/50 rounded-lg h-10 focus-within:border-blue-500 focus-within:shadow-[0_0_15px_rgba(59,130,246,0.2)] transition-all">
+                  <input nz-input [(ngModel)]="editEmail" placeholder="Nhập email" class="text-white bg-transparent h-full px-2 text-sm" />
+                </nz-input-group>
+              </ng-container>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-6 pt-5 border-t border-gray-800/80 flex flex-col gap-2.5">
+            <ng-container *ngIf="!isEditMode">
+              <button nz-button class="w-full h-9 rounded-md bg-transparent border border-white/10 text-gray-300 hover:text-white hover:border-white/30 transition-all text-sm font-medium flex items-center justify-center gap-2" (click)="toggleEditMode()">
+                <span nz-icon nzType="edit"></span> Cập nhật thông tin
+              </button>
+            </ng-container>
+            <ng-container *ngIf="isEditMode">
+              <div class="flex gap-2.5">
+                <button nz-button class="flex-1 h-9 rounded-md bg-[#000] border border-gray-700 text-gray-400 hover:text-white hover:border-gray-500 transition-colors text-sm font-medium" (click)="toggleEditMode()">Hủy</button>
+                <button nz-button nzType="primary" [nzLoading]="updatingProfile" (click)="updateProfile()" class="flex-1 h-9 rounded-md bg-blue-600 hover:bg-blue-500 border-none shadow-[0_4px_15px_rgba(37,99,235,0.4)] transition-all text-sm font-bold tracking-wide">
+                  LƯU LẠI
+                </button>
+              </div>
+            </ng-container>
+          </div>
+
+        </nz-card>
+      </div>
+
+      <!-- RIGHT COLUMN: My Tickets (8/12 -> 2/3) -->
+      <div class="lg:col-span-8 flex flex-col">
+        <div class="flex items-center mb-5 border-l-4 border-blue-500 pl-3 h-6">
+          <h2 class="text-lg font-bold text-white uppercase tracking-wider">Vé Xem Phim Của Tôi</h2>
+        </div>
+
+        <div *ngIf="loadingBookings" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <nz-card *ngFor="let i of [1,2,3,4]" [nzLoading]="true" class="bg-[#0a0a0a] shadow-[0_4px_20px_rgba(255,255,255,0.06)] border border-white/5 h-48 rounded-xl" [nzBordered]="false"></nz-card>
+        </div>
+
+        <ng-container *ngIf="bookings.length === 0 && !loadingBookings">
+          <nz-empty nzNotFoundImage="https://gw.alipayobjects.com/zos/antfincdn/ZHrcdLPrvN/empty.svg" 
+                    nzNotFoundContent="Bạn chưa có chuyến phiêu lưu điện ảnh nào."
+                    class="bg-[#0a0a0a] shadow-[0_4px_20px_rgba(255,255,255,0.06)] rounded-xl p-10 border border-white/5 flex flex-col items-center justify-center h-[300px]">
+            <button nz-button nzType="primary" routerLink="/" class="mt-4 bg-blue-600 border-none hover:bg-blue-500 rounded-md px-6 h-10 text-sm font-bold shadow-[0_4px_15px_rgba(37,99,235,0.4)] transition-transform hover:-translate-y-1">Khám phá phim ngay</button>
+          </nz-empty>
+        </ng-container>
+
+        <div class="flex flex-col gap-3" *ngIf="bookings.length > 0">
+          <div *ngFor="let booking of bookings" class="bg-[#0a0a0a] border border-white/5 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-blue-500/30 transition-colors shadow-[0_4px_20px_rgba(255,255,255,0.06)]">
+            <div class="flex-grow">
+              <div class="flex items-center gap-3 mb-2">
+                <h3 class="text-base font-bold text-white m-0 line-clamp-1">{{ booking.movieTitle }}</h3>
+                <nz-tag [nzColor]="getStatusColor(booking.status)" class="border-none rounded-full px-2.5 py-0.5 m-0 shadow-sm backdrop-blur-md text-[10px] font-medium" 
+                  [ngClass]="{
+                    'bg-green-500/20 text-green-400': booking.status === 'CONFIRMED',
+                    'bg-orange-500/20 text-orange-400': booking.status === 'PENDING',
+                    'bg-red-500/20 text-red-400': booking.status === 'CANCELLED'
+                  }">
+                  {{ booking.status === 'CONFIRMED' ? 'Đã Thanh Toán' : (booking.status === 'PENDING' ? 'Chờ Thanh Toán' : 'Đã Hủy') }}
+                </nz-tag>
+              </div>
+              <p class="text-xs text-gray-400 m-0">Suất chiếu: <span class="text-white">{{ booking.showtimeStart | date:'HH:mm dd/MM/yyyy' }}</span> | Phòng: <span class="text-white">{{ booking.roomName }}</span></p>
+            </div>
+            <div class="flex items-center gap-4 w-full md:w-auto">
+              <div class="text-right flex-grow md:flex-grow-0">
+                <p class="text-[10px] text-gray-500 uppercase tracking-wider mb-0.5">Tổng cộng</p>
+                <p class="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 m-0">{{ booking.totalPrice | number }} đ</p>
+              </div>
+              <button nz-button nzType="primary" (click)="viewTicket(booking)" class="bg-blue-600 border-none hover:bg-blue-500 rounded-md text-xs font-bold shadow-[0_4px_15px_rgba(37,99,235,0.4)] transition-transform hover:-translate-y-0.5 px-4 h-9">
+                {{ booking.status === 'CONFIRMED' ? 'Xuất trình vé' : 'Xem chi tiết' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+  <app-footer></app-footer>
+</div>
+
+<!-- Ticket Modal -->
+<nz-modal [(nzVisible)]="isTicketModalVisible" (nzOnCancel)="closeTicketModal()" nzTitle="Vé Điện Tử" [nzFooter]="null" nzCentered [nzWidth]="400">
+  <ng-container *nzModalContent>
+    <div class="flex justify-center p-2" *ngIf="selectedTicket">
+      <div class="digital-ticket relative overflow-hidden rounded-xl bg-[#0a0a0a] border border-white/5 group transition-all duration-300 hover:shadow-[0_0_25px_rgba(59,130,246,0.15)] hover:border-blue-500/30 flex flex-col h-full w-full max-w-[320px] shadow-[0_4px_20px_rgba(255,255,255,0.06)]">
+        
+        <!-- Neon Top Accent -->
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 opacity-80"></div>
+        
+        <!-- Ticket Header -->
+        <div class="p-4 flex justify-between items-start z-10">
+          <div>
+            <p class="text-[9px] uppercase tracking-widest text-gray-500 mb-0.5">MÃ Giao Dịch</p>
+            <p class="text-xs font-mono text-gray-300 font-medium">#{{ selectedTicket.id.substring(0, 8) | uppercase }}</p>
+          </div>
+          <nz-tag [nzColor]="getStatusColor(selectedTicket.status)" class="border-none rounded-full px-2.5 py-0.5 m-0 shadow-sm backdrop-blur-md text-[10px] font-medium" 
+            [ngClass]="{
+              'bg-green-500/20 text-green-400': selectedTicket.status === 'CONFIRMED',
+              'bg-orange-500/20 text-orange-400': selectedTicket.status === 'PENDING',
+              'bg-red-500/20 text-red-400': selectedTicket.status === 'CANCELLED'
+            }">
+            {{ selectedTicket.status === 'CONFIRMED' ? 'Đã Thanh Toán' : (selectedTicket.status === 'PENDING' ? 'Chờ Thanh Toán' : 'Đã Hủy') }}
+          </nz-tag>
+        </div>
+
+        <!-- Ticket Body -->
+        <div class="px-4 py-1 flex-grow z-10">
+          <h3 class="text-lg font-black text-white mb-1 leading-tight line-clamp-2">{{ selectedTicket.movieTitle }}</h3>
+          <p class="text-[10px] text-blue-400 mb-3 font-medium flex items-center gap-1"><span nz-icon nzType="environment"></span> Trải nghiệm điện ảnh đỉnh cao</p>
+
+          <div class="grid grid-cols-2 gap-y-2 gap-x-2 mb-1">
+            <div class="bg-black/50 rounded-lg p-2.5 border border-white/5">
+              <p class="text-[9px] uppercase tracking-wider text-gray-500 mb-0.5">Suất chiếu</p>
+              <p class="text-white font-bold text-xs">{{ selectedTicket.showtimeStart | date:'HH:mm' }}</p>
+              <p class="text-[10px] text-gray-400">{{ selectedTicket.showtimeStart | date:'dd/MM/yyyy' }}</p>
+            </div>
+            <div class="bg-black/50 rounded-lg p-2.5 border border-white/5 flex flex-col overflow-hidden">
+              <p class="text-[9px] uppercase tracking-wider text-gray-500 mb-0.5">Phòng / Ghế</p>
+              <p class="text-white font-bold text-xs truncate">{{ selectedTicket.roomName }}</p>
+              <p class="text-[10px] text-blue-300 font-medium truncate" [title]="getSeatNames(selectedTicket.seats)">{{ getSeatNames(selectedTicket.seats) }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashed Tear Line -->
+        <div class="relative w-full h-3 my-2 flex items-center justify-between px-[-6px]">
+          <div class="w-3 h-3 bg-[#0a0a0a] rounded-full absolute -left-1.5 border-r border-white/10 z-20"></div>
+          <div class="w-full border-t border-dashed border-gray-700/80 mx-2.5"></div>
+          <div class="w-3 h-3 bg-[#0a0a0a] rounded-full absolute -right-1.5 border-l border-white/10 z-20"></div>
+        </div>
+
+        <!-- Ticket Footer (Price & Code) -->
+        <div class="p-4 flex flex-col gap-3 bg-[#000] z-10 rounded-b-xl mt-auto">
+          <div class="flex justify-between items-center w-full">
+            <div class="text-left">
+              <p class="text-[9px] uppercase tracking-wider text-gray-500 mb-0.5">Tổng cộng</p>
+              <p class="text-base font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">{{ selectedTicket.totalPrice | number }} đ</p>
+            </div>
+            <div *ngIf="selectedTicket.status === 'CONFIRMED'" class="text-[10px] text-green-500/80 font-medium leading-tight text-right">Quét mã tại<br>cửa rạp</div>
+            <div *ngIf="selectedTicket.status !== 'CONFIRMED'" class="text-[10px] text-gray-500 leading-tight text-right">Chưa thanh toán<br>không có mã</div>
+          </div>
+          
+          <!-- Mã Vạch & QR Code -->
+          <div *ngIf="selectedTicket.status === 'CONFIRMED'" class="flex flex-col items-center justify-center bg-white p-3 rounded-lg opacity-85 hover:opacity-100 transition-opacity gap-2 w-full shadow-inner cursor-crosshair">
+            <!-- Mã Vạch -->
+            <div class="w-full flex justify-center">
+               <svg [appBarcode]="selectedTicket.id" class="w-full max-w-full h-auto max-h-[40px]"></svg>
+            </div>
+            <!-- Đường chia -->
+            <div class="w-full border-t border-gray-200"></div>
+            <!-- Mã QR -->
+            <div>
+              <nz-qrcode [nzValue]="selectedTicket.id" [nzSize]="64" [nzPadding]="0" nzColor="#000"></nz-qrcode>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Glow background effect inside card -->
+        <div class="absolute -bottom-16 -right-16 w-32 h-32 bg-blue-600/10 rounded-full blur-2xl z-0"></div>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>

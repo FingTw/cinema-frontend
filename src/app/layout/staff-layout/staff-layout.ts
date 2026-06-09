@@ -7,7 +7,7 @@ import { AuthService } from '../../core/services/auth.service';
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './staff-layout.html',
-  styleUrl: './staff-layout.css'
+  styleUrl: './staff-layout.scss'
 })
 export class StaffLayout {
   authService = inject(AuthService);

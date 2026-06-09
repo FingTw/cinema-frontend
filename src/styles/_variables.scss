@@ -1,0 +1,43 @@
+// Variables for Neon / Cyberpunk Cinema Theme
+
+// Core Neon Colors
+$neon-primary: #00d2ff; // Cyan (was #00f3ff, matching old --neon-blue)
+$neon-secondary: #ff00ea; // Pink
+$neon-accent: #b026ff; // Purple
+$neon-success: #00ff66; // Green
+$neon-warning: #ffb700; // Yellow
+$neon-danger: #ff003c; // Red (matches old --neon-red)
+$neon-cinema: #00d2ff; // Light Neon Blue (Cyan, like Homepage)
+
+:root {
+  --bg-dark: #0a0a0a;
+  --text-light: #ffffff;
+  --neon-red: #{$neon-danger};
+  --neon-blue: #{$neon-primary};
+  --neon-cinema: #{$neon-cinema};
+  
+  /* Admin Light Variables */
+  --admin-bg: #f0f2f5;
+  --admin-text: #1a1a1a;
+}
+
+// Background Colors (Dark/Cinema Theme)
+$bg-dark: #0a0a0f;
+$bg-darker: #050508;
+$bg-panel: rgba(20, 20, 30, 0.7);
+$bg-card: rgba(25, 25, 35, 0.6);
+
+// Text Colors
+$text-primary: #ffffff;
+$text-secondary: #a0a0b0;
+$text-muted: #606070;
+
+// Glassmorphism Variables
+$glass-blur: 12px;
+$glass-border: rgba(255, 255, 255, 0.1);
+$glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+
+// Neon Glow Shadows
+$glow-primary: 0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3);
+$glow-secondary: 0 0 10px rgba(255, 0, 234, 0.5), 0 0 20px rgba(255, 0, 234, 0.3);
+$glow-danger: 0 0 10px rgba(255, 0, 60, 0.5), 0 0 20px rgba(255, 0, 60, 0.3);
