@@ -9,6 +9,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDividerModule } from '@angular/material/divider';
 import { BookingService, BookingDetail } from '@core/services/booking.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 @Component({
   selector: 'app-ticket-checkin',
@@ -123,6 +124,7 @@ import { BookingService, BookingDetail } from '@core/services/booking.service';
 })
 export class TicketCheckinComponent {
   private bookingService = inject(BookingService);
+  private message = inject(NzMessageService);
 
   bookingId = '';
   booking = signal<BookingDetail | null>(null);
@@ -147,7 +149,7 @@ export class TicketCheckinComponent {
   }
 
   confirmCheckin() {
-    alert('Đã xác nhận soát vé thành công!');
+    this.message.success('Đã xác nhận soát vé thành công!');
     this.booking.set(null);
     this.bookingId = '';
     this.searched.set(false);

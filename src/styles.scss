@@ -19,3 +19,13 @@
 .admin-theme button { border: none; background: none; font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; cursor: pointer; padding: 0; }
 .admin-theme input, .admin-theme select, .admin-theme textarea { font-family: inherit; font-size: inherit; line-height: inherit; color: inherit; }
 .admin-theme table { border-collapse: collapse; }
+
+// Hide global scrollbar
+html, body {
+  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: none; /* Firefox */
+}
+
+html::-webkit-scrollbar, body::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
+}

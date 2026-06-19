@@ -10,6 +10,9 @@ export interface ShowtimeDTO {
   movieDuration: number;
   roomId: string;
   roomName: string;
+  cinemaId?: string;
+  cinemaName?: string;
+  cinemaComplexName?: string;
   startTime: string;
   endTime: string;
   status: string;

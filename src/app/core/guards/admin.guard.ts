@@ -2,6 +2,7 @@ import { inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
 
 /**
  * Guard bảo vệ các route /admin.
@@ -18,25 +19,22 @@ export const adminGuard: CanActivateFn = () => {
 
   const authService = inject(AuthService);
   const router = inject(Router);
+  const messageService = inject(NzMessageService);
 
   const rolesString = authService.currentUserRole();
 
   if (!rolesString) {
     // Chưa đăng nhập
-    alert('Bạn cần đăng nhập để truy cập trang quản trị.');
+    messageService.warning('Bạn cần đăng nhập để truy cập trang quản trị.');
     router.navigate(['/login']);
     return false;
   }
 
-  // Kiểm tra role — roles lưu dạng "ROLE_ADMIN" hoặc "ROLE_ADMIN,ROLE_STAFF"
-  const roles = rolesString.split(',').map(r => r.trim().toUpperCase());
-  const hasAdminAccess = roles.some(
-    role => role === 'ROLE_ADMIN' || role === 'ROLE_STAFF'
-  );
+  const hasAdminAccess = authService.hasPermission('USER_READ') || authService.hasPermission('USER_MANAGE');
 
   if (!hasAdminAccess) {
-    // User role → không cho vào, giữ nguyên token, quay về home
-    alert('Bạn không có quyền truy cập trang quản trị. Chỉ Admin và Staff mới được phép.');
+    // Không có quyền -> chặn
+    messageService.error('Bạn không có quyền truy cập trang quản trị. Yêu cầu quyền USER_READ hoặc USER_MANAGE.');
     router.navigate(['/']);
     return false;
   }

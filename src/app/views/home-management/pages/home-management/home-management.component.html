@@ -1,0 +1,419 @@
+<div class="space-y-6">
+  <!-- Tab Navigation using Ant Design -->
+  <nz-tabset nzType="card" class="admin-tabs">
+    <!-- ===== TAB: FEATURED MOVIES ===== -->
+    <nz-tab nzTitle="🎬 Quản lý Phim Ghim (Hero)">
+
+    <!-- Header Card -->
+    <div class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow flex flex-col sm:flex-row justify-between sm:items-center gap-4 animate-[fadeIn_0.3s_ease-out]">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Quản lý Trang chủ (Hero Section)</h2>
+        <p class="text-xs font-medium text-gray-500 mt-1">Ghim và sắp xếp thứ tự phim nổi bật hiển thị ở Carousel màn hình chính</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow flex items-center gap-2 cursor-pointer" (click)="openAddModal()">
+          Thêm Phim Nổi Bật
+        </button>
+        <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow cursor-pointer" (click)="loadFeaturedMovies()">
+          Làm mới
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="flex flex-col items-center justify-center min-h-[300px] space-y-4">
+      <div class="w-10 h-10 border-4 border-gray-200 border-t-gray-900 rounded-full animate-spin"></div>
+      <p class="text-gray-500 font-medium text-sm">Đang tải dữ liệu...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm font-semibold">
+      {{ error }}
+    </div>
+
+    <!-- Table Container -->
+    <div *ngIf="!loading && !error" class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl shadow-md hover:shadow-lg transition-shadow overflow-hidden animate-[fadeIn_0.3s_ease-out]">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm text-gray-600">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-16 text-center">Thứ tự</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-20">Poster</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Tên Phim</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Ngày ghim</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr *ngFor="let item of featuredMovies; let i = index" class="hover:bg-gray-50/50 transition-colors">
+              <td class="px-6 py-4 text-center">
+                <span class="w-6 h-6 rounded-full bg-gray-950 text-white flex items-center justify-center text-xs font-bold mx-auto">
+                  {{ item.displayOrder }}
+                </span>
+              </td>
+              <td class="px-6 py-4 flex-shrink-0">
+                <img *ngIf="item.movie.posterUrl" [src]="item.movie.posterUrl" alt="Poster" class="w-12 h-16 object-cover rounded-md border border-gray-200 shadow-md hover:shadow-lg transition-shadow" />
+              </td>
+              <td class="px-6 py-4">
+                <div class="font-bold text-gray-900 text-base">{{ item.movie.title }}</div>
+                <div class="text-xs font-medium mt-0.5" 
+                     [ngClass]="item.movie.status === 'SHOWING' ? 'text-emerald-600' : 'text-amber-600'">
+                  {{ item.movie.status === 'SHOWING' ? 'Đang chiếu' : 'Sắp chiếu' }}
+                </div>
+              </td>
+              <td class="px-6 py-4 text-sm text-gray-500">
+                {{ item.createdAt | date:'short' }}
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="inline-flex space-x-1">
+                  <button [disabled]="i === 0" 
+                          [ngClass]="i === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-gray-100 text-gray-700'"
+                          class="bg-white border border-gray-200 shadow-md rounded-xl text-xs font-semibold rounded-md px-2 py-1.5 transition-colors shadow-md hover:shadow-lg transition-shadow cursor-pointer" 
+                          (click)="moveUp(i)" title="Chuyển lên trên">
+                    ▲
+                  </button>
+                  <button [disabled]="i === featuredMovies.length - 1" 
+                          [ngClass]="i === featuredMovies.length - 1 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-gray-100 text-gray-700'"
+                          class="bg-white border border-gray-200 shadow-md rounded-xl text-xs font-semibold rounded-md px-2 py-1.5 transition-colors shadow-md hover:shadow-lg transition-shadow mr-2 cursor-pointer" 
+                          (click)="moveDown(i)" title="Chuyển xuống dưới">
+                    ▼
+                  </button>
+                  
+                  <button class="bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-semibold rounded-md px-3 py-1.5 transition-colors cursor-pointer" (click)="removeFeaturedMovie(item.id)">
+                    Bỏ Ghim
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="featuredMovies.length === 0">
+              <td colspan="5" class="text-center py-10 text-gray-400 font-medium">Chưa có phim nào được ghim lên Trang Chủ</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modal Add Pinned Movie -->
+    <div class="fixed inset-0 bg-gray-950/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" *ngIf="showModal" (click)="closeModal()">
+      <div class="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-lg flex flex-col overflow-hidden" (click)="$event.stopPropagation()">
+        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+          <h3 class="text-base font-bold text-gray-900">Thêm Phim Nổi Bật</h3>
+          <button class="text-gray-400 hover:text-gray-600 text-2xl font-light leading-none cursor-pointer" (click)="closeModal()">&times;</button>
+        </div>
+        <div class="px-6 py-6 space-y-4">
+          <div class="space-y-2">
+            <label class="text-sm font-bold text-gray-700">Chọn phim cần ghim</label>
+            <select class="w-full rounded-md border border-gray-200 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white" [(ngModel)]="selectedMovieId">
+              <option value="">-- Chọn phim --</option>
+              <option *ngFor="let m of availableMovies" [value]="m.id">
+                {{ m.title }} ({{ m.status === 'SHOWING' ? 'Đang chiếu' : 'Sắp chiếu' }})
+              </option>
+            </select>
+            <p class="text-xs text-gray-500 mt-2">Phim được chọn sẽ tự động hiển thị ở vị trí cuối cùng. Bạn có thể thay đổi thứ tự sau khi thêm.</p>
+          </div>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3 bg-gray-50">
+          <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow cursor-pointer" (click)="closeModal()">Hủy</button>
+          <button class="bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow cursor-pointer" (click)="addFeaturedMovie()">Ghim Phim</button>
+        </div>
+      </div>
+    </div>
+    </nz-tab>
+
+    <!-- ===== TAB: BANNERS ===== -->
+    <nz-tab nzTitle="🖼️ Quản lý Banner Quảng Cáo">
+    <!-- Header Card -->
+    <div class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow flex flex-col sm:flex-row justify-between sm:items-center gap-4 animate-[fadeIn_0.3s_ease-out]">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Quản lý Banner Quảng Cáo</h2>
+        <p class="text-xs font-medium text-gray-500 mt-1">Đăng tải, xóa và reorder thứ tự các banner quảng cáo sự kiện hiển thị trên Trang Chủ</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow flex items-center gap-2 cursor-pointer" (click)="openAddBannerModal()">
+          Thêm Banner Quảng Cáo
+        </button>
+        <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow cursor-pointer" (click)="loadBanners()">
+          Làm mới
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="flex flex-col items-center justify-center min-h-[300px] space-y-4">
+      <div class="w-10 h-10 border-4 border-gray-200 border-t-gray-900 rounded-full animate-spin"></div>
+      <p class="text-gray-500 font-medium text-sm">Đang tải dữ liệu...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm font-semibold">
+      {{ error }}
+    </div>
+
+    <!-- Table Container -->
+    <div *ngIf="!loading && !error" class="bg-white border border-gray-200 shadow-md rounded-xl rounded-xl shadow-md hover:shadow-lg transition-shadow overflow-hidden animate-[fadeIn_0.3s_ease-out]">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm text-gray-600">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-16 text-center">Thứ tự</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-36">Hình ảnh</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Tiêu đề Banner</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Đường dẫn liên kết (Link URL)</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr *ngFor="let banner of banners; let i = index" class="hover:bg-gray-50/50 transition-colors">
+              <td class="px-6 py-4 text-center">
+                <span class="w-6 h-6 rounded-full bg-gray-950 text-white flex items-center justify-center text-xs font-bold mx-auto">
+                  {{ banner.displayOrder }}
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <img [src]="banner.imageUrl" alt="Banner Image" class="w-28 h-14 object-cover rounded-md border border-gray-200 shadow-md hover:shadow-lg transition-shadow" />
+              </td>
+              <td class="px-6 py-4 font-bold text-gray-900 text-sm">
+                {{ banner.title }}
+              </td>
+              <td class="px-6 py-4 text-xs text-gray-500 truncate max-w-[200px]" [title]="banner.linkUrl">
+                {{ banner.linkUrl || 'Không có liên kết' }}
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="inline-flex space-x-1">
+                  <button [disabled]="i === 0" 
+                          [ngClass]="i === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-gray-100 text-gray-700'"
+                          class="bg-white border border-gray-200 shadow-md rounded-xl text-xs font-semibold rounded-md px-2 py-1.5 transition-colors shadow-md hover:shadow-lg transition-shadow cursor-pointer" 
+                          (click)="moveBannerUp(i)" title="Chuyển lên trên">
+                    ▲
+                  </button>
+                  <button [disabled]="i === banners.length - 1" 
+                          [ngClass]="i === banners.length - 1 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-gray-100 text-gray-700'"
+                          class="bg-white border border-gray-200 shadow-md rounded-xl text-xs font-semibold rounded-md px-2 py-1.5 transition-colors shadow-md hover:shadow-lg transition-shadow mr-2 cursor-pointer" 
+                          (click)="moveBannerDown(i)" title="Chuyển xuống dưới">
+                    ▼
+                  </button>
+                  
+                  <button class="bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-semibold rounded-md px-3 py-1.5 transition-colors cursor-pointer" (click)="removeBanner(banner.id)">
+                    Xóa Banner
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="banners.length === 0">
+              <td colspan="5" class="text-center py-10 text-gray-400 font-medium">Chưa có banner quảng cáo nào được đăng tải</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modal Add Banner -->
+    <div class="fixed inset-0 bg-gray-950/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" *ngIf="showBannerModal" (click)="closeBannerModal()">
+      <div class="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-lg flex flex-col overflow-hidden" (click)="$event.stopPropagation()">
+        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+          <h3 class="text-base font-bold text-gray-900">Thêm Banner Quảng Cáo Mới</h3>
+          <button class="text-gray-400 hover:text-gray-600 text-2xl font-light leading-none cursor-pointer" (click)="closeBannerModal()">&times;</button>
+        </div>
+        <div class="px-6 py-6 space-y-4">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-gray-700 uppercase">Tiêu đề Banner <span class="text-rose-500">*</span></label>
+            <input 
+              type="text" 
+              placeholder="Nhập tiêu đề banner..." 
+              class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-800" 
+              [(ngModel)]="newBannerTitle" 
+            />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-gray-700 uppercase">URL hình ảnh Banner <span class="text-rose-500">*</span></label>
+            <input 
+              type="text" 
+              placeholder="https://example.com/banner.jpg" 
+              class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-800" 
+              [(ngModel)]="newBannerImageUrl" 
+            />
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-gray-700 uppercase">Đường dẫn liên kết (Link URL)</label>
+            <input 
+              type="text" 
+              placeholder="Nhập đường dẫn khi click vào banner (tùy chọn)..." 
+              class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-800" 
+              [(ngModel)]="newBannerLinkUrl" 
+            />
+          </div>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3 bg-gray-50">
+          <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow cursor-pointer" (click)="closeBannerModal()">Hủy</button>
+          <button class="bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg transition-shadow cursor-pointer" (click)="addBanner()">Đăng Banner</button>
+        </div>
+      </div>
+    </div>
+    </nz-tab>
+
+    <!-- ===== TAB: PROMOTIONS ===== -->
+    <nz-tab nzTitle="🎁 Quản lý Khuyến Mãi">
+    <div class="bg-white border border-gray-200 shadow-md rounded-xl p-6 hover:shadow-lg transition-shadow flex flex-col sm:flex-row justify-between sm:items-center gap-4 animate-[fadeIn_0.3s_ease-out]">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Quản lý Khuyến Mãi</h2>
+        <p class="text-xs font-medium text-gray-500 mt-1">Quản lý các chương trình khuyến mãi hiển thị trên Trang Chủ</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer" (click)="openAddPromotionModal()">
+          Thêm Khuyến Mãi
+        </button>
+        <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold px-4 py-2 transition-colors cursor-pointer" (click)="loadPromotions()">
+          Làm mới
+        </button>
+      </div>
+    </div>
+    
+    <div *ngIf="loading" class="flex flex-col items-center justify-center min-h-[300px] space-y-4">
+      <div class="w-10 h-10 border-4 border-gray-200 border-t-gray-900 rounded-full animate-spin"></div>
+      <p class="text-gray-500 font-medium text-sm">Đang tải dữ liệu...</p>
+    </div>
+    <div *ngIf="error" class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm font-semibold">
+      {{ error }}
+    </div>
+
+    <div *ngIf="!loading && !error" class="bg-white border border-gray-200 shadow-md rounded-xl hover:shadow-lg transition-shadow overflow-hidden animate-[fadeIn_0.3s_ease-out] mt-6">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm text-gray-600">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-16 text-center">Thứ tự</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-36">Hình ảnh</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Tiêu đề & Mô tả</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr *ngFor="let promo of promotions; let i = index" class="hover:bg-gray-50/50 transition-colors">
+              <td class="px-6 py-4 text-center">
+                <span class="w-6 h-6 rounded-full bg-gray-950 text-white flex items-center justify-center text-xs font-bold mx-auto">{{ promo.displayOrder }}</span>
+              </td>
+              <td class="px-6 py-4">
+                <img [src]="promo.imageUrl" alt="Promo" class="w-28 h-14 object-cover rounded-md border border-gray-200 shadow-md" />
+              </td>
+              <td class="px-6 py-4">
+                <div class="font-bold text-gray-900 text-sm">{{ promo.title }}</div>
+                <div class="text-xs text-gray-500 truncate max-w-[300px] mt-1" [title]="promo.description">{{ promo.description || 'Không có mô tả' }}</div>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="inline-flex space-x-1">
+                  <button [disabled]="i === 0" [ngClass]="i === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-gray-100 text-gray-700'" class="bg-white border border-gray-200 shadow-md rounded-md text-xs font-semibold px-2 py-1.5 cursor-pointer" (click)="movePromotionUp(i)">▲</button>
+                  <button [disabled]="i === promotions.length - 1" [ngClass]="i === promotions.length - 1 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-gray-100 text-gray-700'" class="bg-white border border-gray-200 shadow-md rounded-md text-xs font-semibold px-2 py-1.5 mr-2 cursor-pointer" (click)="movePromotionDown(i)">▼</button>
+                  <button class="bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-semibold rounded-md px-3 py-1.5 cursor-pointer" (click)="removePromotion(promo.id)">Xóa</button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="promotions.length === 0"><td colspan="4" class="text-center py-10 text-gray-400 font-medium">Chưa có dữ liệu</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <div class="fixed inset-0 bg-gray-950/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" *ngIf="showPromotionModal" (click)="closePromotionModal()">
+      <div class="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-lg flex flex-col overflow-hidden" (click)="$event.stopPropagation()">
+        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+          <h3 class="text-base font-bold text-gray-900">Thêm Khuyến Mãi Mới</h3>
+          <button class="text-gray-400 hover:text-gray-600 text-2xl font-light cursor-pointer" (click)="closePromotionModal()">&times;</button>
+        </div>
+        <div class="px-6 py-6 space-y-4">
+          <div class="space-y-1"><label class="text-xs font-bold text-gray-700 uppercase">Tiêu đề <span class="text-rose-500">*</span></label><input type="text" class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 bg-white" [(ngModel)]="newPromotionTitle" /></div>
+          <div class="space-y-1"><label class="text-xs font-bold text-gray-700 uppercase">Mô tả</label><input type="text" class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 bg-white" [(ngModel)]="newPromotionDescription" /></div>
+          <div class="space-y-1"><label class="text-xs font-bold text-gray-700 uppercase">URL hình ảnh <span class="text-rose-500">*</span></label><input type="text" class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 bg-white" [(ngModel)]="newPromotionImageUrl" /></div>
+          <div class="space-y-1"><label class="text-xs font-bold text-gray-700 uppercase">Link URL</label><input type="text" class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 bg-white" [(ngModel)]="newPromotionLinkUrl" /></div>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3 bg-gray-50">
+          <button class="bg-white border border-gray-200 rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer" (click)="closePromotionModal()">Hủy</button>
+          <button class="bg-sky-500 hover:bg-sky-600 text-white rounded-md px-4 py-2 text-sm font-bold cursor-pointer" (click)="addPromotion()">Thêm Khuyến Mãi</button>
+        </div>
+      </div>
+    </div>
+    </nz-tab>
+
+    <!-- ===== TAB: SERVICES ===== -->
+    <nz-tab nzTitle="🎱 Quản lý Dịch Vụ">
+    <div class="bg-white border border-gray-200 shadow-md rounded-xl p-6 hover:shadow-lg transition-shadow flex flex-col sm:flex-row justify-between sm:items-center gap-4 animate-[fadeIn_0.3s_ease-out]">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">Quản lý Dịch Vụ</h2>
+        <p class="text-xs font-medium text-gray-500 mt-1">Quản lý các dịch vụ hiển thị trên Trang Chủ</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="bg-sky-500 hover:bg-sky-600 text-white text-sm font-bold rounded-md px-4 py-2 transition-colors shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer" (click)="openAddServiceModal()">
+          Thêm Dịch Vụ
+        </button>
+        <button class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold px-4 py-2 transition-colors cursor-pointer" (click)="loadServices()">
+          Làm mới
+        </button>
+      </div>
+    </div>
+    
+    <div *ngIf="loading" class="flex flex-col items-center justify-center min-h-[300px] space-y-4">
+      <div class="w-10 h-10 border-4 border-gray-200 border-t-gray-900 rounded-full animate-spin"></div>
+      <p class="text-gray-500 font-medium text-sm">Đang tải dữ liệu...</p>
+    </div>
+    <div *ngIf="error" class="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-lg text-sm font-semibold">
+      {{ error }}
+    </div>
+
+    <div *ngIf="!loading && !error" class="bg-white border border-gray-200 shadow-md rounded-xl hover:shadow-lg transition-shadow overflow-hidden animate-[fadeIn_0.3s_ease-out] mt-6">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm text-gray-600">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-16 text-center">Thứ tự</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider w-36">Hình ảnh</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider">Tiêu đề Dịch vụ</th>
+              <th class="px-6 py-4 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr *ngFor="let service of services; let i = index" class="hover:bg-gray-50/50 transition-colors">
+              <td class="px-6 py-4 text-center">
+                <span class="w-6 h-6 rounded-full bg-gray-950 text-white flex items-center justify-center text-xs font-bold mx-auto">{{ service.displayOrder }}</span>
+              </td>
+              <td class="px-6 py-4">
+                <img [src]="service.imageUrl" alt="Service" class="w-28 h-14 object-cover rounded-md border border-gray-200 shadow-md" />
+              </td>
+              <td class="px-6 py-4">
+                <div class="font-bold text-gray-900 text-sm">{{ service.title }}</div>
+                <div class="text-xs text-gray-500 truncate max-w-[300px] mt-1" [title]="service.description">{{ service.description || 'Không có mô tả' }}</div>
+              </td>
+              <td class="px-6 py-4 text-right">
+                <div class="inline-flex space-x-1">
+                  <button [disabled]="i === 0" [ngClass]="i === 0 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-gray-100 text-gray-700'" class="bg-white border border-gray-200 shadow-md rounded-md text-xs font-semibold px-2 py-1.5 cursor-pointer" (click)="moveServiceUp(i)">▲</button>
+                  <button [disabled]="i === services.length - 1" [ngClass]="i === services.length - 1 ? 'opacity-30 cursor-not-allowed' : 'hover:bg-gray-100 text-gray-700'" class="bg-white border border-gray-200 shadow-md rounded-md text-xs font-semibold px-2 py-1.5 mr-2 cursor-pointer" (click)="moveServiceDown(i)">▼</button>
+                  <button class="bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-semibold rounded-md px-3 py-1.5 cursor-pointer" (click)="removeService(service.id)">Xóa</button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="services.length === 0"><td colspan="4" class="text-center py-10 text-gray-400 font-medium">Chưa có dữ liệu</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+    <div class="fixed inset-0 bg-gray-950/50 backdrop-blur-sm flex items-center justify-center z-50 p-4" *ngIf="showServiceModal" (click)="closeServiceModal()">
+      <div class="bg-white rounded-xl shadow-xl border border-gray-200 w-full max-w-lg flex flex-col overflow-hidden" (click)="$event.stopPropagation()">
+        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+          <h3 class="text-base font-bold text-gray-900">Thêm Dịch Vụ Mới</h3>
+          <button class="text-gray-400 hover:text-gray-600 text-2xl font-light cursor-pointer" (click)="closeServiceModal()">&times;</button>
+        </div>
+        <div class="px-6 py-6 space-y-4">
+          <div class="space-y-1"><label class="text-xs font-bold text-gray-700 uppercase">Tiêu đề <span class="text-rose-500">*</span></label><input type="text" class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 bg-white" [(ngModel)]="newServiceTitle" /></div>
+          <div class="space-y-1"><label class="text-xs font-bold text-gray-700 uppercase">Mô tả</label><input type="text" class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 bg-white" [(ngModel)]="newServiceDescription" /></div>
+          <div class="space-y-1"><label class="text-xs font-bold text-gray-700 uppercase">URL hình ảnh <span class="text-rose-500">*</span></label><input type="text" class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 bg-white" [(ngModel)]="newServiceImageUrl" /></div>
+          <div class="space-y-1"><label class="text-xs font-bold text-gray-700 uppercase">Link URL</label><input type="text" class="w-full rounded-md border border-gray-200 px-3 py-2 text-sm focus:ring-2 focus:ring-gray-900 bg-white" [(ngModel)]="newServiceLinkUrl" /></div>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3 bg-gray-50">
+          <button class="bg-white border border-gray-200 rounded-md px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 cursor-pointer" (click)="closeServiceModal()">Hủy</button>
+          <button class="bg-sky-500 hover:bg-sky-600 text-white rounded-md px-4 py-2 text-sm font-bold cursor-pointer" (click)="addService()">Thêm Dịch Vụ</button>
+        </div>
+      </div>
+    </div>
+    </nz-tab>
+
+  </nz-tabset>
+</div>

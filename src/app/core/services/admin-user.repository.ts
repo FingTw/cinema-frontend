@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { AdminUser, UserSession } from '@common/models/user.model';
+import { AdminUser, UserSession } from '@core/models/user.model';
 
 export abstract class AdminUserRepository {
   abstract getUsers(): Observable<AdminUser[]>;

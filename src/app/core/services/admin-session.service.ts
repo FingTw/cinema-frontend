@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AuthSession } from '@common/models/user.model';
+import { AuthSession } from '@core/models/user.model';
 import { environment } from '@environments/environment';
 
 @Injectable({

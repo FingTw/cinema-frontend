@@ -1,0 +1,257 @@
+<div class="space-y-6" (mouseup)="onMouseUp()" (mouseleave)="onMouseUp()">
+  <!-- Header Card -->
+  <div
+    class="bg-white border border-gray-200 shadow-md rounded-xl p-6 hover:shadow-lg transition-shadow flex flex-col sm:flex-row justify-between sm:items-center gap-4">
+    <div>
+      <h2 class="text-xl font-bold text-gray-900">Sơ đồ Phòng chiếu & Ghế</h2>
+      <p class="text-xs font-medium text-gray-500 mt-1">Cấu hình sơ đồ hàng ghế, lối đi, loại ghế (Standard/VIP/Couple) cho từng phòng chiếu</p>
+    </div>
+  </div>
+
+  <div class="flex flex-col lg:flex-row gap-6 items-start">
+    <!-- LEFT PANEL: ROOMS LIST -->
+    <div
+      class="w-full lg:w-72 bg-white border border-gray-200 shadow-md rounded-xl hover:shadow-lg transition-shadow flex flex-col overflow-hidden shrink-0">
+      <div class="flex justify-between items-center px-4 py-3.5 border-b border-gray-200 bg-gray-50/50">
+        <h3 class="text-sm font-bold text-gray-900">Danh sách phòng</h3>
+        <button class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded px-2.5 py-1.5 transition-colors"
+          (click)="openPicker()">
+          + Tạo Mới
+        </button>
+      </div>
+
+      <!-- Grouped Complexes & Cinemas Tree -->
+      <div class="flex flex-col overflow-y-auto max-h-[450px] lg:max-h-[550px] p-3 space-y-4">
+        <div *ngFor="let comp of groupedComplexes" class="space-y-2">
+          <!-- Complex Header (Group label) -->
+          <div class="px-2.5 py-1.5 flex items-center gap-2 text-[10px] font-black text-indigo-700 uppercase bg-indigo-50 border border-indigo-100/30 rounded-md tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 shadow shadow-indigo-500/50"></span>
+            {{ comp.name }}
+          </div>
+
+          <!-- Cinemas Loop -->
+          <div *ngFor="let cinema of comp.cinemas" class="pl-2 space-y-1.5">
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-1 flex items-center gap-1">
+              <span>📍</span> {{ cinema.name }}
+            </div>
+
+            <!-- Rooms Loop -->
+            <div class="space-y-1 pl-1">
+              <div *ngFor="let room of cinema.rooms" (click)="selectRoom(room)"
+                [ngClass]="selectedRoom?.id === room.id 
+                  ? 'bg-slate-100 border-slate-300 text-slate-950 shadow-sm font-semibold' 
+                  : 'bg-white border-transparent text-slate-700 hover:bg-slate-50'"
+                class="group flex justify-between items-center px-3 py-2 cursor-pointer transition-all border rounded-lg text-xs">
+                <div class="truncate min-w-0 pr-1 flex flex-col">
+                  <span class="font-bold text-slate-900 text-xs truncate">{{ room.name }}</span>
+                  <span class="text-[10px] text-slate-400 font-normal mt-0.5">{{ room.totalSeats }} ghế · {{ room.gridRows }}x{{ room.gridCols }}</span>
+                </div>
+                <button
+                  class="opacity-0 group-hover:opacity-100 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-600 text-[9px] font-bold px-2 py-1 rounded transition-all shrink-0 ml-1"
+                  (click)="deleteRoom(room.id!, $event)">Xóa</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="rooms.length === 0" class="text-center py-10 text-xs text-slate-400 font-medium italic">
+          Chưa có phòng chiếu nào
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: SEAT BUILDER/VIEWER -->
+    <div
+      class="flex-1 w-full bg-white border border-gray-200 shadow-md rounded-xl hover:shadow-lg transition-shadow flex flex-col overflow-hidden min-h-[550px]">
+
+      <!-- EMPTY STATE -->
+      <div *ngIf="!selectedRoom && !showBuilder && !showPicker"
+        class="flex flex-col items-center justify-center p-12 text-center h-[550px]">
+        <div class="w-16 h-16 bg-slate-50 border border-slate-200 rounded-full flex items-center justify-center mb-4 text-slate-400 text-xl font-light">
+          🛋️
+        </div>
+        <p class="text-slate-400 font-semibold text-sm">Chọn phòng chiếu hoặc nhấn nút <strong
+            class="text-slate-900 font-bold">"+ Tạo Mới"</strong> để tiếp tục</p>
+      </div>
+
+      <!-- GRID PICKER (STEP 1 OF CREATING) -->
+      <div *ngIf="showPicker" class="p-8 flex flex-col items-center justify-center h-[550px] space-y-6 bg-slate-50/20">
+        <div class="text-center max-w-sm space-y-1">
+          <h3 class="text-base font-bold text-slate-900">Kéo chọn kích thước phòng chiếu</h3>
+          <p class="text-xs text-slate-500 font-medium">Di chuyển chuột trên lưới ô vuông dưới đây để chọn số hàng và số cột mong muốn.</p>
+        </div>
+
+        <div class="bg-white border border-slate-200 px-4 py-2 rounded-xl shadow-md flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Kích thước:</span>
+          <span class="text-sm font-black text-indigo-600 bg-indigo-50 px-3 py-1 rounded-lg">
+            {{ pickerHoverRow + 1 }} hàng × {{ pickerHoverCol + 1 }} cột
+          </span>
+        </div>
+
+        <div class="inline-flex flex-col gap-1 border border-slate-200 p-4 bg-slate-50 rounded-2xl shadow-inner cursor-crosshair max-w-full overflow-auto">
+          <div class="flex gap-1" *ngFor="let r of pickerRowsArr()">
+            <div class="w-6 h-6 rounded border transition-all duration-150 cursor-pointer"
+              *ngFor="let c of pickerColsArr()" 
+              [ngClass]="(r <= pickerHoverRow && c <= pickerHoverCol) 
+                ? 'bg-gradient-to-br from-indigo-500 to-blue-600 border-indigo-600 shadow-md shadow-indigo-500/25 scale-105' 
+                : 'bg-white border-slate-200 hover:border-slate-350 hover:bg-slate-50'" 
+              (mouseenter)="onPickerHover(r, c)"
+              (click)="onPickerClick(r, c)"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEAT BUILDER -->
+      <div *ngIf="showBuilder" class="flex flex-col flex-1 overflow-auto">
+        <!-- Builder Toolbar -->
+        <div class="flex flex-wrap items-center gap-4 bg-gray-50/50 p-4 border-b border-gray-200">
+          <input type="text"
+            class="w-40 rounded-md border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-900"
+            [(ngModel)]="builderName" placeholder="Tên phòng (VD: Rạp 1)">
+
+          <select
+            class="w-48 rounded-md border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white text-gray-900"
+            [(ngModel)]="builderCinemaId">
+            <option value="" disabled selected>Chọn rạp chiếu phim...</option>
+            <option *ngFor="let cinema of cinemasList" [value]="cinema.id">{{ cinema.name }}</option>
+          </select>
+
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Loại ghế:</span>
+
+            <button (click)="selectTool('STANDARD')"
+              [ngClass]="activeTool === 'STANDARD' ? 'bg-blue-600 border-blue-700 text-white font-bold shadow-md ring-2 ring-blue-500/20' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'"
+              class="flex items-center gap-1.5 px-3 py-1.5 border text-xs font-semibold rounded-md transition-all">
+              <span class="w-3 h-3 rounded-full transition-colors" [ngClass]="activeTool === 'STANDARD' ? 'bg-white' : 'bg-blue-600 border border-blue-700'"></span> Thường
+            </button>
+
+            <button (click)="selectTool('VIP')"
+              [ngClass]="activeTool === 'VIP' ? 'bg-rose-600 border-rose-700 text-white font-bold shadow-md ring-2 ring-rose-500/20' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'"
+              class="flex items-center gap-1.5 px-3 py-1.5 border text-xs font-semibold rounded-md transition-all">
+              <span class="w-3 h-3 rounded-full transition-colors" [ngClass]="activeTool === 'VIP' ? 'bg-white' : 'bg-rose-600 border border-rose-700'"></span> VIP
+            </button>
+
+            <button (click)="selectTool('COUPLE')"
+              [ngClass]="activeTool === 'COUPLE' ? 'bg-purple-600 border-purple-700 text-white font-bold shadow-md ring-2 ring-purple-500/20' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'"
+              class="flex items-center gap-1.5 px-3 py-1.5 border text-xs font-semibold rounded-md transition-all">
+              <span class="w-3 h-3 rounded-full transition-colors" [ngClass]="activeTool === 'COUPLE' ? 'bg-white' : 'bg-purple-600 border border-purple-700'"></span> Đôi
+            </button>
+
+            <button (click)="selectTool('ERASER')"
+              [ngClass]="activeTool === 'ERASER' ? 'bg-slate-700 border-slate-800 text-white font-bold shadow-md ring-2 ring-slate-500/20' : 'bg-white border-gray-200 text-slate-650 hover:bg-slate-100'"
+              class="flex items-center gap-1.5 px-3 py-1.5 border text-xs font-semibold rounded-md transition-all">
+              🧹 Xóa
+            </button>
+          </div>
+
+          <div class="ml-auto flex gap-2">
+            <button
+              class="bg-gray-950 hover:bg-gray-800 text-white text-sm font-semibold rounded-md px-4 py-1.5 transition-colors shadow-md hover:shadow-lg transition-shadow"
+              (click)="saveRoom()">Lưu</button>
+            <button
+              class="bg-white border border-gray-200 shadow-md rounded-xl text-gray-700 hover:bg-gray-50 text-sm font-semibold rounded-md px-4 py-1.5 transition-colors shadow-md hover:shadow-lg transition-shadow"
+              (click)="showBuilder = false">Hủy</button>
+          </div>
+        </div>
+
+        <p
+          class="text-[11px] text-gray-400 font-semibold italic text-center py-2 border-b border-gray-100 bg-gray-50/20">
+          * Chọn loại ghế → giữ chuột trái kéo trên lưới để tô vẽ · Ô trống = lối đi
+        </p>
+
+        <!-- Builder Grid Content -->
+        <div class="p-6 flex flex-col items-center justify-center flex-1 overflow-auto bg-slate-50/20">
+          <div class="relative w-full max-w-md mx-auto mb-10 flex flex-col items-center">
+            <div class="w-full h-2 bg-gradient-to-r from-transparent via-slate-400 to-transparent rounded-full shadow-inner opacity-70"></div>
+            <div class="text-[10px] font-black text-slate-500 tracking-[0.3em] uppercase mt-1.5">MÀN HÌNH CHÍNH</div>
+          </div>
+
+          <div class="flex flex-col gap-2 select-none">
+            <div class="flex items-center gap-3" *ngFor="let row of builderMatrix; let r = index">
+              <div class="w-6 text-xs font-bold text-gray-400 text-center shrink-0">{{ getRowLabel(r) }}</div>
+
+              <div class="flex" [ngClass]="getGapClass()">
+                <ng-container *ngFor="let cell of row">
+                  <div *ngIf="cell.type !== 'COUPLE_RIGHT'" (mousedown)="onCellMouseDown(cell, $event)"
+                    (mouseenter)="onCellMouseEnter(cell)" [ngClass]="getSeatClasses(cell.type, 'ACTIVE', cell.type === 'COUPLE')">
+                    {{ getCellLabel(cell) }}
+                  </div>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW MODE -->
+      <div *ngIf="selectedRoom && !showBuilder && !showPicker" class="flex flex-col flex-1 overflow-auto">
+        <!-- View Header -->
+        <div
+          class="px-6 py-4 border-b border-gray-200 bg-gray-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-gray-900">
+              {{ selectedRoom.name }}
+              <span class="text-xs font-bold text-indigo-600 ml-2" *ngIf="selectedRoom.cinemaName">
+                ({{ selectedRoom.cinemaName }}<span *ngIf="selectedRoom.cinemaComplexName"> - {{ selectedRoom.cinemaComplexName }}</span>)
+              </span>
+            </h3>
+            <p class="text-[11px] text-gray-400 font-semibold italic mt-0.5">
+              * Click trái = đổi loại ghế · Click phải = báo hỏng/khôi phục
+            </p>
+          </div>
+
+          <!-- Legend Bar -->
+          <div
+            class="flex flex-wrap gap-4 text-xs font-semibold text-gray-600 bg-white border border-gray-200 shadow-md rounded-xl px-3 py-1.5 rounded-lg shadow-md hover:shadow-lg transition-shadow shrink-0">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-blue-600"></span> Thường
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-rose-600"></span> VIP
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-purple-600"></span> Đôi
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-gray-400 line-through"></span> Hỏng
+            </div>
+          </div>
+        </div>
+
+        <!-- View Grid Content -->
+        <div class="p-6 flex flex-col items-center justify-center flex-1 overflow-auto bg-slate-50/20">
+          <div class="relative w-full max-w-md mx-auto mb-10 flex flex-col items-center">
+            <div class="w-full h-2 bg-gradient-to-r from-transparent via-slate-400 to-transparent rounded-full shadow-inner opacity-70"></div>
+            <div class="text-[10px] font-black text-slate-500 tracking-[0.3em] uppercase mt-1.5">MÀN HÌNH CHÍNH</div>
+          </div>
+
+          <div class="flex flex-col gap-2 select-none">
+            <div class="flex items-center gap-3" *ngFor="let row of viewRows; let r = index">
+              <div class="w-6 text-xs font-bold text-gray-400 text-center shrink-0">{{ getRowLabel(r) }}</div>
+
+              <div class="flex" [ngClass]="getGapClass()">
+                <ng-container *ngFor="let item of row; let c = index">
+                  <ng-container *ngIf="!item.skip">
+                    <!-- Ô trống / lối đi (Hiện khối trắng nhạt có viền) -->
+                    <div *ngIf="item.isEmpty"
+                      [ngClass]="getSeatClasses('EMPTY', 'ACTIVE', false)"
+                      class="opacity-50 cursor-default shrink-0">
+                      {{ getRowLabel(r) }}{{ c + 1 }}
+                    </div>
+
+                    <!-- Ghế thật -->
+                    <div *ngIf="!item.isEmpty && item.seat" (click)="toggleSeatType(item.seat)"
+                      (contextmenu)="toggleSeatStatus(item.seat, $event)" [ngClass]="getSeatClasses(item.seat.type, item.seat.status, item.isCouple)">
+                      {{ getViewSeatLabel(item) }}
+                    </div>
+                  </ng-container>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

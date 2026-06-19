@@ -30,6 +30,8 @@ export class AdminLayout {
     if (url.includes('users')) return 'Quản lý Người dùng';
     if (url.includes('roles')) return 'Quản lý Phân quyền';
     if (url.includes('movies')) return 'Quản lý Phim';
+    if (url.includes('genres')) return 'Thể loại Phim';
+    if (url.includes('cinemas')) return 'Cụm Rạp & Rạp';
     if (url.includes('home-management')) return 'Quản lý Trang chủ';
     if (url.includes('facilities')) return 'Sơ đồ Rạp';
     if (url.includes('showtimes')) return 'Suất Chiếu';

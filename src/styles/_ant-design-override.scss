@@ -49,3 +49,9 @@
 .ant-table-tbody > tr.ant-table-row:hover > td {
   background: rgba($neon-primary, 0.05) !important;
 }
+
+// Override Ant Modals
+.ant-modal-content {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+}

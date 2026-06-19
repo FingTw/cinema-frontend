@@ -10,6 +10,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { PublicMovieService, PublicMovie } from '@core/services/public-movie.service';
 import { PublicShowtimeService, ShowtimeDTO } from '@core/services/public-showtime.service';
 import { BookingService, SeatStatus } from '@core/services/booking.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Component({
   selector: 'app-pos',
@@ -77,7 +79,7 @@ import { BookingService, SeatStatus } from '@core/services/booking.service';
                         color="primary"
                         class="font-medium shadow-sm transition-all hover:shadow px-1">
                       <span class="text-base font-bold">{{ st.startTime | date:'HH:mm' }}</span>
-                      <span class="text-xs opacity-80 ml-2 font-normal border-l border-white/30 pl-2">{{ st.roomName }}</span>
+                      <span class="text-xs opacity-80 ml-2 font-normal border-l border-white/30 pl-2">{{ st.roomName }} @ {{ st.cinemaName || 'Default' }}</span>
                     </mat-chip-option>
                   }
                 </mat-chip-listbox>
@@ -216,6 +218,8 @@ export class PosComponent implements OnInit {
   private movieService = inject(PublicMovieService);
   private showtimeService = inject(PublicShowtimeService);
   private bookingService = inject(BookingService);
+  private message = inject(NzMessageService);
+  private modal = inject(NzModalService);
 
   movies = signal<PublicMovie[]>([]);
   showtimes = signal<ShowtimeDTO[]>([]);
@@ -349,39 +353,41 @@ export class PosComponent implements OnInit {
   processPayment() {
     if (this.selectedSeats().length === 0) return;
     
-    if (!confirm(`Xác nhận thanh toán ${this.totalPrice().toLocaleString()}đ cho ${this.selectedSeats().length} ghế?`)) {
-      return;
-    }
+    this.modal.confirm({
+      nzTitle: 'Xác nhận thanh toán',
+      nzContent: `Xác nhận thanh toán ${this.totalPrice().toLocaleString()}đ cho ${this.selectedSeats().length} ghế?`,
+      nzOnOk: () => {
+        this.processing.set(true);
+        const request = {
+          showtimeId: this.selectedShowtimeId()!,
+          seatIds: this.selectedSeats()
+        };
 
-    this.processing.set(true);
-    const request = {
-      showtimeId: this.selectedShowtimeId()!,
-      seatIds: this.selectedSeats()
-    };
+        this.bookingService.createDirectBooking(request).subscribe({
+          next: (res) => {
+            this.message.success('Thanh toán thành công! Mã đơn: ' + res.id);
+            
+            // In hóa đơn Jasper
+            this.bookingService.printTicket(res.id).subscribe((blob) => {
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `HoaDon_${res.id}.pdf`;
+              a.click();
+              window.URL.revokeObjectURL(url);
+              // Mở tab mới để người dùng có thể in trực tiếp
+              window.open(url, '_blank');
+            });
 
-    this.bookingService.createDirectBooking(request).subscribe({
-      next: (res) => {
-        alert('Thanh toán thành công! Mã đơn: ' + res.id);
-        
-        // In hóa đơn Jasper
-        this.bookingService.printTicket(res.id).subscribe((blob) => {
-          const url = window.URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `HoaDon_${res.id}.pdf`;
-          a.click();
-          window.URL.revokeObjectURL(url);
-          // Mở tab mới để người dùng có thể in trực tiếp
-          window.open(url, '_blank');
+            this.processing.set(false);
+            this.selectedSeatIds.set(new Set());
+            this.loadSeats(this.selectedShowtimeId()!); // Refresh seats
+          },
+          error: (err) => {
+            this.message.error('Lỗi: ' + (err.error?.message || 'Không thể xử lý thanh toán'));
+            this.processing.set(false);
+          }
         });
-
-        this.processing.set(false);
-        this.selectedSeatIds.set(new Set());
-        this.loadSeats(this.selectedShowtimeId()!); // Refresh seats
-      },
-      error: (err) => {
-        alert('Lỗi: ' + (err.error?.message || 'Không thể xử lý thanh toán'));
-        this.processing.set(false);
       }
     });
   }

@@ -224,7 +224,7 @@
 
 /* ============== ASIDE FOOTER ============== */
 .aside-footer {
-  padding: 16px;
+  padding: 16px 16px 64px 16px; /* Added bottom padding to avoid overlap with nz-sider trigger */
   border-top: 1px solid #f0f0f0;
 
   .footer-box {

@@ -1,0 +1,31 @@
+<app-header></app-header>
+<div class="auth-container">
+  <div class="glass-panel">
+    <!-- Spinner overlay inside the panel -->
+    <div class="loading-overlay" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p class="loading-text">Đang kết nối vào rạp...</p>
+    </div>
+
+    <h2><span class="neon-blue-text">ĐĂNG NHẬP</span> <span class="neon-red-text">CINEMA</span></h2>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="input-group">
+        <label>Tài khoản</label>
+        <input type="text" formControlName="username" placeholder="Nhập username..." />
+      </div>
+
+      <div class="input-group">
+        <label>Mật khẩu</label>
+        <input type="password" formControlName="password" placeholder="Nhập mật khẩu..." />
+      </div>
+
+      <p class="error-msg" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <button type="submit" class="btn-neon" [disabled]="loginForm.invalid || isLoading">VÀO RẠP</button>
+      <button type="button" class="btn-neon btn-sso" (click)="loginWithSSO()" [disabled]="isLoading">ĐĂNG NHẬP SSO</button>
+    </form>
+
+    <p class="switch-auth">Chưa có tài khoản? <a routerLink="/register">Đăng ký ngay</a></p>
+  </div>
+</div>

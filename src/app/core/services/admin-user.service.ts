@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AdminUserRepository } from '@core/services/admin-user.repository';
-import { AdminUser, UserSession } from '@common/models/user.model';
+import { AdminUser, UserSession } from '@core/models/user.model';
 import { environment } from '@environments/environment';
 
 @Injectable({

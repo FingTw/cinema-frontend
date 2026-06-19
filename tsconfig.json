@@ -16,13 +16,11 @@
     "module": "preserve",
     "baseUrl": "./",
     "paths": {
-      "@common/*": ["src/app/common/*"],
-      "@components/*": ["src/app/components/*"],
+      "@components/*": ["src/app/shared/components/*"],
       "@core/*": ["src/app/core/*"],
       "@layouts/*": ["src/app/layouts/*"],
       "@shared/*": ["src/app/shared/*"],
       "@store/*": ["src/app/store/*"],
-      "@templates/*": ["src/app/templates/*"],
       "@views/*": ["src/app/views/*"],
       "@environments/*": ["src/environments/*"]
     }

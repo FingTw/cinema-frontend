@@ -1,0 +1,158 @@
+<app-header></app-header>
+
+<div class="detail-page" *ngIf="!isLoading && movie">
+  
+  <!-- ====== VIDEO TRAILER NỀN ====== -->
+  <div class="video-bg">
+    <iframe 
+      [src]="trailerUrl" 
+      frameborder="0" 
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+    <div class="video-overlay"></div>
+  </div>
+
+  <!-- ====== NỘI DUNG CHÍNH ====== -->
+  <div class="detail-content">
+
+    <!-- Nút quay lại -->
+    <button class="back-btn" (click)="goBack()">
+      ← Quay lại
+    </button>
+
+    <div class="detail-hero">
+      
+      <!-- BÊN TRÁI: Poster -->
+      <div class="poster-side">
+        <div class="poster-frame">
+          <img [src]="getPoster()" [alt]="movie.title">
+          <!-- Viền phát sáng -->
+          <div class="poster-glow"></div>
+        </div>
+        
+        <!-- Trạng thái phim -->
+        <div class="status-badge" [class.showing]="movie.status === 'SHOWING'" 
+             [class.coming]="movie.status === 'COMING_SOON'">
+          {{ getStatusLabel(movie.status) }}
+        </div>
+      </div>
+
+      <!-- BÊN PHẢI: Thông tin phim -->
+      <div class="info-side">
+        <h1 class="film-title">{{ movie.title | uppercase }}</h1>
+        
+        <div class="film-meta">
+          <span class="meta-item genre">🎭 {{ movie.genre || 'Hành động' }}</span>
+          <span class="meta-divider">|</span>
+          <span class="meta-item duration">⏱ {{ movie.durationMinutes }} phút</span>
+          <span class="meta-divider">|</span>
+          <span class="meta-item release">📅 {{ movie.releaseDate }}</span>
+        </div>
+
+        <div class="rating-row">
+          <div class="star-rating">
+            <span class="star">⭐</span>
+            <span class="star">⭐</span>
+            <span class="star">⭐</span>
+            <span class="star">⭐</span>
+            <span class="star dim">⭐</span>
+          </div>
+          <span class="rating-score">8.5 / 10</span>
+        </div>
+
+        <div class="film-description">
+          <h3 class="section-label">NỘI DUNG PHIM</h3>
+          <p>{{ movie.description }}</p>
+        </div>
+
+        <!-- LỊCH CHIẾU -->
+        <div id="showtimes-section" class="film-showtimes mt-8" *ngIf="showtimes.length > 0">
+          <h3 class="section-label text-xl font-bold text-white mb-4 border-l-4 border-red-600 pl-3">LỊCH CHIẾU</h3>
+          
+          <!-- Date Tabs -->
+          <div class="date-tabs mb-6 flex overflow-x-auto gap-3 pb-2 custom-scrollbar">
+            <button 
+              *ngFor="let dg of groupedShowtimesByDate" 
+              (click)="selectDate(dg.date)"
+              [class.bg-red-600]="selectedDate === dg.date"
+              [class.text-white]="selectedDate === dg.date"
+              [class.border-red-500]="selectedDate === dg.date"
+              [class.shadow-lg]="selectedDate === dg.date"
+              [class.shadow-red-600/30]="selectedDate === dg.date"
+              [class.bg-zinc-800]="selectedDate !== dg.date"
+              [class.text-zinc-400]="selectedDate !== dg.date"
+              [class.border-zinc-700]="selectedDate !== dg.date"
+              class="px-6 py-3 rounded-xl font-semibold text-sm transition-all whitespace-nowrap border hover:border-red-500/50 hover:text-white flex flex-col items-center min-w-[80px]">
+              <span class="text-xs font-normal opacity-80 mb-0.5">Tháng {{ dg.date | date:'MM' }}</span>
+              <span class="text-xl">{{ dg.date | date:'dd' }}</span>
+            </button>
+          </div>
+
+          <!-- Showtimes for selected date -->
+          <ng-container *ngFor="let dg of groupedShowtimesByDate">
+            <div *ngIf="selectedDate === dg.date" class="animate-fade-in space-y-4">
+              <div class="complex-group bg-zinc-900/60 p-5 rounded-2xl border border-zinc-800/80 backdrop-blur" *ngFor="let cg of dg.complexes">
+                <h4 class="complex-name text-lg font-bold text-white mb-4 flex items-center gap-2 border-b border-zinc-800 pb-3">
+                  <span class="w-1.5 h-5 bg-gradient-to-b from-red-500 to-orange-500 rounded-full inline-block"></span> 
+                  {{ cg.complexName }}
+                </h4>
+                
+                <div class="showtime-grid flex flex-wrap gap-3 mt-4">
+                  <button 
+                    class="showtime-item group relative overflow-hidden bg-zinc-800 hover:bg-gradient-to-br hover:from-red-600 hover:to-orange-500 border border-zinc-700/80 hover:border-transparent rounded-xl px-5 py-3 flex flex-col items-center justify-center transition-all min-w-[90px] shadow-sm hover:shadow-lg hover:shadow-red-600/20 hover:-translate-y-1" 
+                    *ngFor="let st of cg.showtimes" 
+                    (click)="selectShowtime(st.id)">
+                    <span class="st-time text-white font-bold text-lg group-hover:scale-110 transition-transform duration-300">{{ st.startTime | date:'HH:mm' }}</span>
+                    <span class="st-room text-zinc-400 text-[11px] font-medium mt-1 uppercase group-hover:text-white/90 transition-colors">{{ st.roomName }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+
+        <!-- Thông tin bổ sung -->
+        <div class="extra-info">
+          <div class="info-grid">
+            <div class="info-box">
+              <span class="info-label">Đạo diễn</span>
+              <span class="info-value">Đang cập nhật</span>
+            </div>
+            <div class="info-box">
+              <span class="info-label">Diễn viên</span>
+              <span class="info-value">Đang cập nhật</span>
+            </div>
+            <div class="info-box">
+              <span class="info-label">Quốc gia</span>
+              <span class="info-value">Việt Nam</span>
+            </div>
+            <div class="info-box">
+              <span class="info-label">Ngôn ngữ</span>
+              <span class="info-value">Tiếng Việt</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CÁC NÚT HÀNH ĐỘNG -->
+        <div class="action-buttons">
+          <button class="btn-primary-neon" (click)="scrollToShowtimes()">
+            🎫 MUA VÉ NGAY
+          </button>
+          <button class="btn-secondary-neon">
+            ❤️ YÊU THÍCH
+          </button>
+          <button class="btn-tertiary-neon">
+            📤 CHIA SẺ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-screen" *ngIf="isLoading">
+  <div class="loader-ring"></div>
+  <p>Đang tải thông tin phim...</p>
+</div>

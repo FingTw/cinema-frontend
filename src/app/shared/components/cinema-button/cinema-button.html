@@ -1,0 +1,6 @@
+<button [class]="buttonClasses" (click)="handleClick($event)">
+  <i *ngIf="icon" class="{{ icon }} text-lg mr-2 font-black"></i>
+  <span class="tracking-wider uppercase font-extrabold flex items-center justify-center">
+    <ng-content></ng-content>{{ label }}
+  </span>
+</button>

@@ -1,9 +1,11 @@
 import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AdminUserService } from '@core/services/admin-user.service';
-import { AdminUser } from '@common/models/user.model';
+import { AdminUser } from '@core/models/user.model';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '@core/services/auth.service';
+import { NzMessageService } from 'ng-zorro-antd/message';
+import { NzModalService } from 'ng-zorro-antd/modal';
 
 @Component({
   selector: 'app-user-management',
@@ -15,6 +17,8 @@ import { AuthService } from '@core/services/auth.service';
 export class UserManagement implements OnInit, OnDestroy {
   private adminUserService = inject(AdminUserService);
   public authService = inject(AuthService);
+  private message = inject(NzMessageService);
+  private modal = inject(NzModalService);
   
   users: AdminUser[] = [];
   loading = false;
@@ -57,7 +61,7 @@ export class UserManagement implements OnInit, OnDestroy {
     
     this.adminUserService.changeRole(user.id, newRoles).subscribe({
       next: () => this.loadUsersSilently(),
-      error: () => alert('Không thể cập nhật quyền hạn')
+      error: () => this.message.error('Không thể cập nhật quyền hạn')
     });
   }
 
@@ -121,31 +125,43 @@ export class UserManagement implements OnInit, OnDestroy {
   }
 
   changeRole(user: AdminUser, newRole: string): void {
-    if (confirm(`Bạn có chắc muốn đổi quyền của ${user.username} thành ${newRole}?`)) {
-      this.adminUserService.changeRole(user.id, newRole).subscribe({
-        next: () => this.loadUsers(),
-        error: (err) => alert('Lỗi khi đổi quyền')
-      });
-    }
+    this.modal.confirm({
+      nzTitle: 'Xác nhận',
+      nzContent: `Bạn có chắc muốn đổi quyền của ${user.username} thành ${newRole}?`,
+      nzOnOk: () => {
+        this.adminUserService.changeRole(user.id, newRole).subscribe({
+          next: () => this.loadUsers(),
+          error: (err) => this.message.error('Lỗi khi đổi quyền')
+        });
+      }
+    });
   }
 
   toggleBlock(user: AdminUser): void {
     const action = user.isBlocked ? 'mở khóa' : 'khóa';
-    if (confirm(`Bạn có chắc muốn ${action} tài khoản ${user.username}?`)) {
-      this.adminUserService.blockUser(user.id).subscribe({
-        next: () => this.loadUsers(),
-        error: (err) => alert('Lỗi thao tác')
-      });
-    }
+    this.modal.confirm({
+      nzTitle: 'Cảnh báo',
+      nzContent: `Bạn có chắc muốn ${action} tài khoản ${user.username}?`,
+      nzOnOk: () => {
+        this.adminUserService.blockUser(user.id).subscribe({
+          next: () => this.loadUsers(),
+          error: (err) => this.message.error('Lỗi thao tác')
+        });
+      }
+    });
   }
 
   kickUser(user: AdminUser): void {
-    if (confirm(`Bạn có chắc muốn kết thúc phiên đăng nhập của ${user.username}?`)) {
-      this.adminUserService.kickUser(user.id).subscribe({
-        next: () => this.loadUsers(),
-        error: (err) => alert('Lỗi thao tác')
-      });
-    }
+    this.modal.confirm({
+      nzTitle: 'Cảnh báo',
+      nzContent: `Bạn có chắc muốn kết thúc phiên đăng nhập của ${user.username}?`,
+      nzOnOk: () => {
+        this.adminUserService.kickUser(user.id).subscribe({
+          next: () => this.loadUsers(),
+          error: (err) => this.message.error('Lỗi thao tác')
+        });
+      }
+    });
   }
 
   getOnlineCount(): number {
@@ -189,11 +205,11 @@ export class UserManagement implements OnInit, OnDestroy {
       next: () => {
         this.loadUsers();
         this.closePermissionsModal();
-        alert('Cập nhật quyền hạn trực tiếp thành công');
+        this.message.success('Cập nhật quyền hạn trực tiếp thành công');
       },
       error: (err) => {
         this.loading = false;
-        alert('Lỗi khi cập nhật quyền hạn');
+        this.message.error('Lỗi khi cập nhật quyền hạn');
       }
     });
   }

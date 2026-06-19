@@ -1,0 +1,192 @@
+<div class="p-6 max-w-7xl mx-auto space-y-6">
+  
+  <!-- Header Title -->
+  <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
+    <h1 class="text-2xl font-bold text-gray-900">Quản lý Cụm Rạp & Rạp Chiếu</h1>
+    <p class="text-sm text-gray-500 mt-1">Quản lý cơ cấu các cụm rạp theo khu vực và hệ thống các rạp chiếu trực thuộc</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- LEFT PANEL: COMPLEX LIST (1/3 Width) -->
+    <div class="lg:col-span-1 bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col h-[600px]">
+      <div class="flex justify-between items-center pb-4 border-b border-gray-100 mb-4">
+        <h2 class="font-bold text-gray-900 text-base">Danh sách Cụm Rạp</h2>
+        <button (click)="openAddComplexModal()" 
+                class="p-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl transition-all shadow-sm flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Loading State Complexes -->
+      <div *ngIf="loadingComplexes" class="flex flex-col items-center justify-center py-20 flex-grow">
+        <div class="animate-spin rounded-full h-8 w-8 border-3 border-gray-900 border-t-transparent"></div>
+      </div>
+
+      <!-- Complex List -->
+      <div *ngIf="!loadingComplexes" class="overflow-y-auto space-y-2.5 flex-grow pr-1">
+        <div *ngFor="let complex of complexes" 
+             (click)="selectComplex(complex)"
+             [ngClass]="selectedComplex?.id === complex.id ? 'bg-gray-900 text-white shadow-lg border border-gray-900 scale-[1.01] duration-150' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-100 shadow-sm'"
+             class="p-4 rounded-xl cursor-pointer transition-all duration-200 flex justify-between items-start group">
+          <div class="space-y-1 overflow-hidden pr-3">
+            <strong class="font-bold text-sm block truncate" 
+                    [ngClass]="selectedComplex?.id === complex.id ? 'text-white' : 'text-gray-900'">
+              {{ complex.name }}
+            </strong>
+            <span class="text-xs block truncate"
+                  [ngClass]="selectedComplex?.id === complex.id ? 'text-gray-300' : 'text-gray-400'">
+              {{ complex.description || 'Chưa có mô tả cụm rạp' }}
+            </span>
+          </div>
+          <div class="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button (click)="openEditComplexModal(complex, $event)" 
+                    [ngClass]="selectedComplex?.id === complex.id ? 'bg-white/20 hover:bg-white/30 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'"
+                    class="p-1.5 rounded-lg text-xs transition-colors">
+              Sửa
+            </button>
+            <button (click)="deleteComplex(complex.id!, $event)" 
+                    [ngClass]="selectedComplex?.id === complex.id ? 'bg-red-500/20 hover:bg-red-500/30 text-red-200' : 'bg-red-50 hover:bg-red-100 text-red-600'"
+                    class="p-1.5 rounded-lg text-xs transition-colors">
+              Xóa
+            </button>
+          </div>
+        </div>
+        <div *ngIf="complexes.length === 0" class="text-center py-16 text-sm text-gray-400 font-medium bg-gray-50/25 rounded-xl border border-dashed border-gray-200">
+          Chưa có cụm rạp nào
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: CINEMA LIST FOR SELECTED COMPLEX (2/3 Width) -->
+    <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex flex-col h-[600px]">
+      
+      <!-- Top Title and Add Cinema Button -->
+      <div class="flex justify-between items-center pb-4 border-b border-gray-100 mb-4">
+        <div>
+          <h2 class="font-bold text-gray-900 text-base">
+            Rạp chiếu phim trực thuộc: <span class="text-gray-500 font-medium">{{ selectedComplex?.name || 'Chưa chọn cụm rạp' }}</span>
+          </h2>
+          <p class="text-xs text-gray-400 mt-0.5">Danh sách các cơ sở rạp cụ thể trực thuộc khu vực này</p>
+        </div>
+        <button (click)="openAddCinemaModal()" 
+                [disabled]="!selectedComplex"
+                [ngClass]="!selectedComplex ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-gray-900 hover:bg-gray-800 text-white shadow-md hover:shadow-lg'"
+                class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 transform flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Thêm rạp chiếu
+        </button>
+      </div>
+
+      <!-- Loading State Cinemas -->
+      <div *ngIf="loadingCinemas" class="flex flex-col items-center justify-center py-20 flex-grow">
+        <div class="animate-spin rounded-full h-8 w-8 border-3 border-gray-900 border-t-transparent"></div>
+      </div>
+
+      <!-- Cinema Table -->
+      <div *ngIf="!loadingCinemas && selectedComplex" class="overflow-y-auto flex-grow">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-gray-50/75 border-b border-gray-100">
+              <th class="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">Tên rạp</th>
+              <th class="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider">Địa chỉ</th>
+              <th class="px-5 py-3.5 text-xs font-bold text-gray-500 uppercase tracking-wider text-right">Hành động</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            <tr *ngFor="let cinema of cinemas" class="hover:bg-gray-50/50 transition-colors">
+              <td class="px-5 py-4 font-bold text-gray-900">{{ cinema.name }}</td>
+              <td class="px-5 py-4 text-sm text-gray-500 font-medium max-w-xs truncate" [title]="cinema.address">{{ cinema.address }}</td>
+              <td class="px-5 py-4 text-right space-x-2">
+                <button (click)="openEditCinemaModal(cinema)" 
+                        class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 rounded-lg shadow-sm transition-colors">
+                  Sửa
+                </button>
+                <button (click)="deleteCinema(cinema.id!)" 
+                        class="px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-100/50 rounded-lg transition-colors">
+                  Xóa
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="cinemas.length === 0">
+              <td colspan="3" class="px-5 py-16 text-center text-sm text-gray-400 font-medium bg-gray-50/25">
+                Chưa có cơ sở rạp chiếu nào trực thuộc cụm rạp này. Nhấp "Thêm rạp chiếu" để tạo mới!
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div *ngIf="!selectedComplex && !loadingCinemas" class="flex flex-col items-center justify-center py-20 flex-grow text-gray-400 font-medium text-sm">
+        Vui lòng tạo hoặc chọn một cụm rạp ở cột bên trái để quản lý rạp chiếu.
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLEX POPUP MODAL (Add/Edit Complex Form) -->
+  <div *ngIf="showComplexModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-gray-100 overflow-hidden transform animate-in fade-in zoom-in-95 duration-200">
+      <div class="px-6 py-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+        <h3 class="text-base font-bold text-gray-900">{{ isEditingComplex ? 'Cập nhật Cụm Rạp' : 'Thêm Cụm Rạp Mới' }}</h3>
+        <button (click)="showComplexModal = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Tên cụm rạp <span class="text-red-500">*</span></label>
+          <input type="text" [(ngModel)]="complexForm.name" placeholder="Ví dụ: CGV Hà Nội, Lotte Miền Nam..." 
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent bg-white text-gray-900 shadow-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Mô tả cụm rạp</label>
+          <textarea [(ngModel)]="complexForm.description" placeholder="Mô tả hoặc khu vực địa lý cụ thể..." rows="3"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent bg-white text-gray-900 shadow-sm"></textarea>
+        </div>
+      </div>
+      <div class="px-6 py-4.5 bg-gray-50/50 border-t border-gray-100 flex justify-end gap-3">
+        <button (click)="showComplexModal = false" class="px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 rounded-xl transition-all">Hủy</button>
+        <button (click)="saveComplex()" class="px-5 py-2 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-sm rounded-xl shadow-md transition-all">
+          {{ isEditingComplex ? 'Cập nhật' : 'Tạo mới' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CINEMA POPUP MODAL (Add/Edit Cinema Form) -->
+  <div *ngIf="showCinemaModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-gray-100 overflow-hidden transform animate-in fade-in zoom-in-95 duration-200">
+      <div class="px-6 py-5 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+        <h3 class="text-base font-bold text-gray-900">{{ isEditingCinema ? 'Cập nhật Rạp Chiếu' : 'Thêm Rạp Chiếu Mới' }}</h3>
+        <button (click)="showCinemaModal = false" class="text-gray-400 hover:text-gray-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Tên rạp chiếu <span class="text-red-500">*</span></label>
+          <input type="text" [(ngModel)]="cinemaForm.name" placeholder="Ví dụ: CGV Nguyễn Chí Thanh, CGV Bà Triệu..." 
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent bg-white text-gray-900 shadow-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Địa chỉ rạp chiếu <span class="text-red-500">*</span></label>
+          <input type="text" [(ngModel)]="cinemaForm.address" placeholder="Ví dụ: Tầng 5 Vincom Center, 54A Nguyễn Chí Thanh..." 
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent bg-white text-gray-900 shadow-sm">
+        </div>
+      </div>
+      <div class="px-6 py-4.5 bg-gray-50/50 border-t border-gray-100 flex justify-end gap-3">
+        <button (click)="showCinemaModal = false" class="px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 rounded-xl transition-all">Hủy</button>
+        <button (click)="saveCinema()" class="px-5 py-2 bg-gray-900 hover:bg-gray-800 text-white font-semibold text-sm rounded-xl shadow-md transition-all">
+          {{ isEditingCinema ? 'Cập nhật' : 'Tạo mới' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
